@@ -58,6 +58,7 @@ const stackedClass = (active) => [
                         <DropdownLink v-if="user.person_id" :href="route('people.edit', user.person_id)">Edit my page</DropdownLink>
                         <DropdownLink v-if="user.person_id" :href="route('people.tree', user.person_id)">My family tree</DropdownLink>
                         <DropdownLink v-if="user.can_host" :href="route('events.create')">New event</DropdownLink>
+                        <DropdownLink v-if="user.can_host" :href="route('people.add')">Add people</DropdownLink>
                         <div class="border-t border-gray-100" />
                         <button type="button" class="block w-full cursor-pointer px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-100"
                                 @click="router.post(route('logout'))">Sign out</button>

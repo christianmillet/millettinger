@@ -5,7 +5,10 @@ import Avatar from '@/Components/Avatar.vue'
 
 // Editing a person's page: their picture, names, birthday, how to reach them
 // and a few lines about them.
-const props = defineProps({ person: { type: Object, required: true } })
+const props = defineProps({
+    person: { type: Object, required: true },
+    households: { type: [Array, null], default: null },
+})
 
 const form = useForm({
     first_name: props.person.first_name || '',
@@ -17,6 +20,7 @@ const form = useForm({
     phone: props.person.phone || '',
     bio: props.person.bio || '',
     avatar: null,
+    ...(props.households ? { household_id: props.person.household_id ?? '', deceased: !!props.person.deceased } : {}),
 })
 const save = () => form.post(route('people.update', props.person.id), { forceFormData: true })
 const field = 'mt-1 w-full rounded-lg border-gray-300 text-sm'
@@ -43,6 +47,15 @@ const field = 'mt-1 w-full rounded-lg border-gray-300 text-sm'
                     <label class="text-sm">Birthday <input v-model="form.birth_date" type="date" :class="field" /></label>
                     <label class="text-sm">Phone <input v-model="form.phone" :class="field" /></label>
                     <label class="text-sm sm:col-span-2">Email <input v-model="form.email" type="email" :class="field" /></label>
+                    <template v-if="households">
+                        <label class="text-sm">Household
+                            <select v-model="form.household_id" :class="field">
+                                <option value="">None</option>
+                                <option v-for="h in households" :key="h.id" :value="h.id">{{ h.name }}</option>
+                            </select>
+                        </label>
+                        <label class="flex items-end gap-2 pb-2 text-sm"><input v-model="form.deceased" type="checkbox" /> Remembered (has passed away)</label>
+                    </template>
                     <label class="text-sm sm:col-span-2">About
                         <textarea v-model="form.bio" rows="4" :class="field" placeholder="Where you live, what you're up to, what the family should know."></textarea>
                     </label>

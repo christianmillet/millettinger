@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\RsvpStatus;
 use App\Models\Comment;
 use App\Models\Event;
+use App\Models\Household;
 use App\Models\Person;
 use App\Models\Photo;
 use App\Models\Relationship;
@@ -193,7 +194,12 @@ class PersonController extends Controller
                 'phone' => $person->phone,
                 'bio' => $person->bio,
                 'avatar' => $person->avatarUrl(),
+                'household_id' => $person->household_id,
+                'deceased' => $person->deceased,
             ],
+            'households' => $request->user()->canHost()
+                ? Household::query()->orderBy('name')->get(['id', 'name'])
+                : null,
         ]);
     }
 
@@ -210,13 +216,17 @@ class PersonController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40'],
             'bio' => ['nullable', 'string', 'max:2000'],
+            'household_id' => ['nullable', 'integer', 'exists:households,id'],
+            'deceased' => ['boolean'],
             'avatar' => ['nullable', 'image', 'max:10240'],
         ], [
             'first_name.required' => 'A first name is needed.',
             'avatar.image' => 'The picture has to be an image.',
         ]);
 
-        $person->update(collect($validated)->except('avatar')->all());
+        // Only hosts and admins move people between households or mark them remembered.
+        $except = $request->user()->canHost() ? ['avatar'] : ['avatar', 'household_id', 'deceased'];
+        $person->update(collect($validated)->except($except)->all());
 
         if ($request->hasFile('avatar')) {
             $old = $person->avatar_path;

@@ -19,6 +19,10 @@ Sign in by email link. With `MAIL_MAILER=log` the link lands in
 `storage/logs/laravel.log`. Seeded logins: `admin@example.test`,
 `host@example.test`, `member@example.test`.
 
+## Production
+
+See [docs/PRODUCTION.md](docs/PRODUCTION.md): setup on the M4, `family:admin` for the first login, and `./deploy.sh` for updates.
+
 ## Tests
 
 ```bash

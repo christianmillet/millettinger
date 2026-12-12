@@ -44,6 +44,7 @@ class FamilyController extends Controller
                 ->map(fn (Tribe $g) => [...$g->chip(), 'count' => $g->everyoneIds()->count(), 'parent_id' => $g->parent_id]),
             'q' => $search,
             'me' => $request->user()->person_id,
+            'canAdd' => $request->user()->canHost(),
         ]);
     }
 }

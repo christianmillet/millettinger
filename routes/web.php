@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AddPersonController;
 use App\Http\Controllers\Auth\SignInController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EventController;
@@ -38,6 +39,8 @@ Route::middleware('auth')->group(function () {
     // Family & people
     Route::get('/family', [FamilyController::class, 'index'])->name('family');
     Route::get('/me', [PersonController::class, 'me'])->name('me');
+    Route::get('/people/add', [AddPersonController::class, 'create'])->name('people.add');
+    Route::post('/people/add', [AddPersonController::class, 'store'])->name('people.add.store');
     Route::get('/people/{person}', [PersonController::class, 'show'])->name('people.show');
     Route::get('/people/{person}/tree', [PersonController::class, 'tree'])->name('people.tree');
     Route::get('/people/{person}/edit', [PersonController::class, 'edit'])->name('people.edit');

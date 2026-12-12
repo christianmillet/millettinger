@@ -13,6 +13,7 @@ const props = defineProps({
     tribes: { type: Array, default: () => [] },
     q: { type: String, default: '' },
     me: { type: [Number, null], default: null },
+    canAdd: { type: Boolean, default: false },
 })
 
 const search = ref(props.q)
@@ -33,7 +34,10 @@ const living = computed(() => props.people.filter((p) => !p.deceased))
                 <h1 class="text-3xl font-bold tracking-tight text-gray-900">Family</h1>
                 <p class="mt-1 text-gray-500">{{ people.length }} people across {{ households.length }} households, and the tribes that hold them.</p>
             </div>
-            <Link v-if="me" :href="route('people.tree', me)" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">My family tree</Link>
+            <div class="flex gap-2">
+                <Link v-if="canAdd" :href="route('people.add')" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-blue-900 hover:border-blue-200">Add people</Link>
+                <Link v-if="me" :href="route('people.tree', me)" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">My family tree</Link>
+            </div>
         </div>
 
         <input v-model="search" type="search" placeholder="Find someone by name, nickname or maiden name"

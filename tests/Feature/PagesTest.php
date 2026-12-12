@@ -37,6 +37,7 @@ it('opens every section', function (string $email) {
         [route('people.show', $user->person_id), 'People/Show'],
         [route('people.tree', $user->person_id), 'People/Tree'],
         [route('people.edit', $user->person_id), 'People/Edit'],
+        ...($user->canHost() ? [[route('people.add'), 'People/Add']] : []),
     ];
 
     foreach ($pages as [$url, $component]) {

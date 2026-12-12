@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Role;
+use App\Http\Requests\AddPersonRequest;
+use App\Mail\SignInLink;
+use App\Models\Household;
+use App\Models\Person;
+use App\Models\Tribe;
+use App\Models\User;
+use App\Support\Family;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * How hosts and admins put the family on the site: one person at a time,
+ * into a household (new or existing), linked to a relative, placed in tribes,
+ * and, when they have an email, given a login and a sign-in link.
+ */
+class AddPersonController extends Controller
+{
+    public function create(Request $request): Response
+    {
+        abort_unless($request->user()->canHost(), 403);
+
+        return Inertia::render('People/Add', [
+            'households' => Household::query()->withCount('members')->orderBy('name')->get()
+                ->map(fn (Household $h) => ['id' => $h->id, 'name' => $h->name, 'size' => $h->members_count,
+                    'place' => collect([$h->city, $h->state])->filter()->join(', ')]),
+            'people' => Person::query()->orderBy('last_name')->orderBy('first_name')->get()
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'household_id' => $p->household_id]),
+            'tribes' => Tribe::query()->orderBy('name')->get(['id', 'name']),
+            'relations' => collect(Family::RELATIONS)->map(fn (string $r) => ['value' => $r, 'label' => ucfirst(Family::SINGULAR[$r])])->values(),
+            'recent' => Person::query()->latest('id')->limit(8)->get()
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName()]),
+        ]);
+    }
+
+    public function store(AddPersonRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $sent = false;
+
+        $person = DB::transaction(function () use ($data, $request, &$sent) {
+            $householdId = match ($data['household']) {
+                'existing' => $data['household_id'],
+                'new' => Household::create(['name' => $data['household_name'], 'city' => $data['city'] ?? null, 'state' => $data['state'] ?? null])->id,
+                default => null,
+            };
+
+            $person = Person::create([
+                ...collect($data)->only(['first_name', 'last_name', 'nickname', 'maiden_name', 'email', 'phone', 'birth_date'])->all(),
+                'deceased' => (bool) ($data['deceased'] ?? false),
+                'household_id' => $householdId,
+                'created_by' => $request->user()->id,
+            ]);
+
+            if (! empty($data['relative_id'])) {
+                Family::link((int) $data['relative_id'], $person->id, $data['relation'], $request->user()->id);
+            }
+
+            if (! empty($data['tribes'])) {
+                $person->tribes()->attach($data['tribes']);
+            }
+
+            if (($data['login'] ?? false) && $person->email && ! $person->deceased) {
+                $user = User::create(['name' => $person->displayName(), 'email' => $person->email, 'person_id' => $person->id, 'role' => Role::Member]);
+                if ($data['send_link'] ?? false) {
+                    Mail::to($user->email)->send(new SignInLink($user));
+                    $sent = true;
+                }
+            }
+
+            return $person;
+        });
+
+        return to_route('people.add')->with('status', $person->displayName().' is on the site.'.($sent ? ' A sign-in link is on its way to them.' : ''));
+    }
+}
