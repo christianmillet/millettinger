@@ -4,8 +4,8 @@ import { Link } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import EventTile from '@/Components/EventTile.vue'
 
-// The family calendar: a month at a glance with every gathering you can see,
-// and the next ones as tiles underneath. Each event opens its own page.
+// The family calendar: the coming-up events as cards first, then the month
+// grid below. Each event opens its own page.
 const props = defineProps({
     month: { type: String, required: true },
     monthLabel: { type: String, required: true },
@@ -44,14 +44,16 @@ const dot = { pending: 'bg-amber-400', yes: 'bg-emerald-500', maybe: 'bg-blue-40
 <template>
     <AppLayout title="Calendar">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h1 class="text-3xl font-bold tracking-tight text-gray-900">Calendar</h1>
-                <p class="mt-1 text-gray-500">Every gathering you're invited to, in person or online.</p>
-            </div>
+            <h1 class="text-3xl font-bold tracking-tight text-gray-900">Coming up</h1>
             <Link v-if="canCreate" :href="route('events.create')" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">New event</Link>
         </div>
 
-        <section class="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+        <section v-if="upcoming.length" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <EventTile v-for="e in upcoming" :key="e.id" :event="e" />
+        </section>
+        <p v-else class="mt-6 rounded-xl bg-white p-6 text-center text-gray-500 ring-1 ring-gray-200">Nothing coming up yet.</p>
+
+        <section class="mt-10 overflow-hidden rounded-2xl border border-gray-200 bg-white">
             <header class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
                 <Link :href="route('calendar', { month: prev })" preserve-scroll class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100" aria-label="Previous month">‹</Link>
                 <div class="flex items-center gap-3">
@@ -83,12 +85,5 @@ const dot = { pending: 'bg-amber-400', yes: 'bg-emerald-500', maybe: 'bg-blue-40
             <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-blue-400"></span> Maybe</span>
         </p>
 
-        <section v-if="upcoming.length" class="mt-12">
-            <h2 class="text-2xl font-bold tracking-tight text-gray-900">Coming up</h2>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <EventTile v-for="e in upcoming" :key="e.id" :event="e" />
-            </div>
-        </section>
-        <p v-else class="mt-12 rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">Nothing coming up yet.</p>
     </AppLayout>
 </template>
