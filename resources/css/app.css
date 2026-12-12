@@ -16,3 +16,20 @@
     --color-sand-600: #8a7f6a;
     --color-sand-800: #5b5345;
 }
+
+/* The site's one width, from TrojanConnect: the header and every page frame
+   share it, so the logo and the content start on the same line. */
+@utility page-frame {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1rem;
+
+    @media (width >= 40rem) {
+        padding-inline: 1.5rem;
+    }
+
+    @media (width >= 64rem) {
+        padding-inline: 2rem;
+    }
+}

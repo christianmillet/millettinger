@@ -7,3 +7,13 @@ export function when(startsAt, allDay = false) {
 }
 
 export const answerLabel = { yes: 'Going', no: 'Can’t make it', maybe: 'Maybe', pending: 'Not answered' }
+
+/** "Dec 24" */
+export function shortDate(iso) {
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+/** The person's initial, for a face with no picture yet. */
+export function initialOf(name) {
+    return String(name || '?').trim().charAt(0).toUpperCase()
+}

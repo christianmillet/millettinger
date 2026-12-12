@@ -28,6 +28,13 @@ class Family
         'niece_nephew' => 'aunt_uncle',
     ];
 
+    /** One relative's role in words: "child", "aunt or uncle". */
+    public const SINGULAR = [
+        'spouse' => 'spouse', 'parent' => 'parent', 'child' => 'child', 'sibling' => 'sibling',
+        'grandparent' => 'grandparent', 'grandchild' => 'grandchild', 'cousin' => 'cousin',
+        'aunt_uncle' => 'aunt or uncle', 'niece_nephew' => 'niece or nephew',
+    ];
+
     /** The same link read from the other person's side: a parent's child, an aunt's niece. */
     public static function inverse(string $relation): string
     {

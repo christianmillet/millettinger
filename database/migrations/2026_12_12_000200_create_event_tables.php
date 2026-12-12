@@ -8,7 +8,7 @@ return new class extends Migration
 {
     /**
      * The events pillar: events, the guest list as the host built it
-     * (people, households, groups), and the resolved per-person RSVPs.
+     * (people, households, tribes), and the resolved per-person RSVPs.
      */
     public function up(): void
     {

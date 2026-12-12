@@ -10,9 +10,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
-    'title', 'description', 'starts_at', 'ends_at', 'all_day', 'location', 'address',
+    'title', 'description', 'starts_at', 'ends_at', 'all_day', 'location', 'address', 'stream_url', 'is_virtual',
     'cover_path', 'rsvp_deadline', 'status', 'host_id',
 ])]
 class Event extends Model
@@ -30,6 +31,7 @@ class Event extends Model
             'ends_at' => 'datetime',
             'rsvp_deadline' => 'datetime',
             'all_day' => 'boolean',
+            'is_virtual' => 'boolean',
             'status' => EventStatus::class,
         ];
     }
@@ -52,9 +54,55 @@ class Event extends Model
         return $this->hasMany(Rsvp::class);
     }
 
+    /** @return HasMany<Photo, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(Photo::class)->latest();
+    }
+
+    /** @return MorphMany<Comment, $this> */
+    public function comments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable')->oldest();
+    }
+
     public function isInvited(?Person $person): bool
     {
         return $person !== null && $this->rsvps()->where('person_id', $person->id)->exists();
+    }
+
+    /**
+     * Where the event is in its life: the invitation before, the live page
+     * while it's on (from an hour before), the memory after.
+     */
+    public function phase(): string
+    {
+        $end = $this->ends_at ?? ($this->all_day ? $this->starts_at->copy()->endOfDay() : $this->starts_at->copy()->addHours(4));
+
+        return match (true) {
+            now()->lt($this->starts_at->copy()->subHour()) => 'before',
+            now()->lte($end) => 'during',
+            default => 'after',
+        };
+    }
+
+    /** @return array<string, mixed> What a tile or calendar cell needs; my_status when the viewer's RSVP is loaded. */
+    public function card(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'starts_at' => $this->starts_at->toIso8601String(),
+            'ends_at' => $this->ends_at?->toIso8601String(),
+            'day' => $this->starts_at->toDateString(),
+            'time' => $this->all_day ? null : $this->starts_at->format('g:i A'),
+            'all_day' => $this->all_day,
+            'location' => $this->location,
+            'is_virtual' => $this->is_virtual,
+            'status' => $this->status->value,
+            'cover_url' => $this->cover_path ? route('events.cover', $this) : null,
+            'my_status' => $this->relationLoaded('rsvps') ? $this->rsvps->first()?->status->value : null,
+        ];
     }
 
     public function acceptsRsvps(): bool

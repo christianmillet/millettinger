@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-/** One line of a guest list as the host built it: a person, a household or a group. */
+/** One line of a guest list as the host built it: a person, a household or a tribe. */
 #[Fillable(['event_id', 'invitee_type', 'invitee_id'])]
 class EventInvitation extends Model
 {

@@ -9,7 +9,7 @@ const props = defineProps({
     statuses: { type: Array, required: true },
     people: { type: Array, required: true },
     households: { type: Array, required: true },
-    groups: { type: Array, required: true },
+    tribes: { type: Array, required: true },
 })
 
 const form = useForm({
@@ -22,8 +22,10 @@ const form = useForm({
     address: props.event?.address ?? '',
     rsvp_deadline: props.event?.rsvp_deadline ?? '',
     status: props.event?.status ?? 'draft',
+    is_virtual: props.event?.is_virtual ?? false,
+    stream_url: props.event?.stream_url ?? '',
     cover: null,
-    guests: { people: [...props.selection.people], households: [...props.selection.households], groups: [...props.selection.groups] },
+    guests: { people: [...props.selection.people], households: [...props.selection.households], tribes: [...props.selection.tribes] },
 })
 
 const search = ref('')
@@ -59,6 +61,12 @@ const input = 'w-full rounded-lg border border-gray-300 px-3 py-2'
                 <label class="flex items-center gap-2 text-sm"><input v-model="form.all_day" type="checkbox" /> All day</label>
                 <label class="block"><span class="text-sm font-medium">Where</span><input v-model="form.location" :class="input" placeholder="Grandma’s house" /></label>
                 <label class="block"><span class="text-sm font-medium">Address</span><input v-model="form.address" :class="input" /></label>
+                <label class="flex items-center gap-2 text-sm"><input v-model="form.is_virtual" type="checkbox" /> Online only (no place to go)</label>
+                <label class="block"><span class="text-sm font-medium">Live stream or call link</span>
+                    <input v-model="form.stream_url" type="url" :class="input" placeholder="https://youtube.com/live/… or a Zoom link" />
+                    <span class="text-xs text-gray-500">YouTube and Vimeo play right on the event page; Zoom, FaceTime and others get a Join button.</span>
+                    <span v-if="form.errors.stream_url" class="block text-sm text-red-700">{{ form.errors.stream_url }}</span>
+                </label>
                 <label class="block"><span class="text-sm font-medium">Details</span><textarea v-model="form.description" rows="5" :class="input" /></label>
                 <label class="block"><span class="text-sm font-medium">RSVP by</span>
                     <input v-model="form.rsvp_deadline" type="datetime-local" :class="input" />
@@ -85,10 +93,11 @@ const input = 'w-full rounded-lg border border-gray-300 px-3 py-2'
                         <input v-model="form.guests.households" type="checkbox" :value="h.id" /> {{ h.name }} <span class="text-gray-400">({{ h.size }})</span>
                     </label>
                 </fieldset>
-                <fieldset v-if="groups.length">
-                    <legend class="text-sm font-medium">Groups</legend>
-                    <label v-for="g in groups" :key="g.id" class="flex items-center gap-2 text-sm">
-                        <input v-model="form.guests.groups" type="checkbox" :value="g.id" /> {{ g.name }} <span class="text-gray-400">({{ g.size }})</span>
+                <fieldset v-if="tribes.length">
+                    <legend class="text-sm font-medium">Tribes</legend>
+                    <p class="text-xs text-gray-500">A tribe brings everyone in it, its smaller tribes included.</p>
+                    <label v-for="t in tribes" :key="t.id" :class="['flex items-center gap-2 text-sm', t.depth ? 'ml-5' : '']">
+                        <input v-model="form.guests.tribes" type="checkbox" :value="t.id" /> {{ t.name }} <span class="text-gray-400">({{ t.size }})</span>
                     </label>
                 </fieldset>
                 <fieldset>

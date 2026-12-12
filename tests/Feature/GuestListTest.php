@@ -2,22 +2,22 @@
 
 use App\Enums\RsvpStatus;
 use App\Models\Event;
-use App\Models\Group;
 use App\Models\Household;
 use App\Models\Person;
+use App\Models\Tribe;
 use App\Models\User;
 use App\Support\GuestList;
 
-it('resolves people, households and groups into one RSVP per person', function () {
+it('resolves people, households and tribes into one RSVP per person', function () {
     $household = Household::factory()->create();
     [$a, $b] = Person::factory()->count(2)->in($household)->create();
     $friend = Person::factory()->create();
-    $group = Group::factory()->create();
-    $group->members()->attach([$friend->id, $a->id]);
+    $tribe = Tribe::factory()->create();
+    $tribe->members()->attach([$friend->id, $a->id]);
     $solo = Person::factory()->create();
     $event = Event::factory()->create();
 
-    GuestList::set($event, ['households' => [$household->id], 'groups' => [$group->id], 'people' => [$solo->id]]);
+    GuestList::set($event, ['households' => [$household->id], 'tribes' => [$tribe->id], 'people' => [$solo->id]]);
 
     expect($event->rsvps()->pluck('person_id')->sort()->values()->all())
         ->toBe(collect([$a->id, $b->id, $friend->id, $solo->id])->sort()->values()->all());

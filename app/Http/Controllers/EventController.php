@@ -6,13 +6,15 @@ use App\Enums\EventStatus;
 use App\Enums\RsvpStatus;
 use App\Http\Requests\SaveEventRequest;
 use App\Models\Event;
-use App\Models\Group;
 use App\Models\Household;
 use App\Models\Person;
 use App\Models\Rsvp;
+use App\Models\Tribe;
 use App\Support\GuestList;
+use App\Support\StreamEmbed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,29 +22,46 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EventController extends Controller
 {
-    /** The shared calendar: the events this person is invited to or hosts. */
+    /**
+     * The shared calendar: a month grid of the events this person is invited
+     * to or hosts, with the coming-up list beside it.
+     */
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $events = Event::query()->visibleTo($user)
-            ->with(['rsvps' => fn ($q) => $q->where('person_id', $user->person_id ?? 0)])
-            ->orderBy('starts_at')
-            ->get();
+        $month = rescue(fn () => Carbon::createFromFormat('Y-m', (string) $request->query('month'))->startOfMonth(), now()->startOfMonth(), false);
+        $gridStart = $month->copy()->startOfWeek(Carbon::SUNDAY);
+        $gridEnd = $month->copy()->endOfMonth()->endOfWeek(Carbon::SATURDAY);
 
-        $now = now();
+        $mine = fn () => Event::query()->visibleTo($user)
+            ->with(['rsvps' => fn ($q) => $q->where('person_id', $user->person_id ?? 0)]);
 
         return Inertia::render('Events/Index', [
-            'upcoming' => $events->filter(fn (Event $e) => ($e->ends_at ?? $e->starts_at)->gte($now))->values()->map(fn (Event $e) => $this->card($e)),
-            'past' => $events->filter(fn (Event $e) => ($e->ends_at ?? $e->starts_at)->lt($now))->sortByDesc('starts_at')->take(12)->values()->map(fn (Event $e) => $this->card($e)),
+            'month' => $month->format('Y-m'),
+            'monthLabel' => $month->format('F Y'),
+            'prev' => $month->copy()->subMonth()->format('Y-m'),
+            'next' => $month->copy()->addMonth()->format('Y-m'),
+            'gridStart' => $gridStart->toDateString(),
+            'gridEnd' => $gridEnd->toDateString(),
+            'inMonth' => $mine()->whereBetween('starts_at', [$gridStart, $gridEnd->copy()->endOfDay()])
+                ->orderBy('starts_at')->get()->map(fn (Event $e) => $this->card($e)),
+            'upcoming' => $mine()->where('starts_at', '>=', now()->startOfDay())
+                ->orderBy('starts_at')->limit(12)->get()->map(fn (Event $e) => $this->card($e)),
             'canCreate' => $user->can('create', Event::class),
         ]);
     }
 
+    /**
+     * The event page: the one place for everything about an event. Before,
+     * it is the invitation; during, the live page (feed, stream, comments);
+     * after, the memory (album, comments, who was there).
+     */
     public function show(Request $request, Event $event): Response
     {
         $this->authorize('view', $event);
         $user = $request->user();
         $me = $user->person;
+        $event->load('host.person');
 
         // The people this viewer answers for: everyone invited from their household, them first.
         $mine = $me ? $event->rsvps()->with('person')
@@ -54,14 +73,20 @@ class EventController extends Controller
             ->values() : collect();
 
         $canManage = $user->can('update', $event);
+        $rsvps = $event->rsvps()->with(['person', 'responder'])->get();
+        $face = fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->displayName(), 'avatar' => $r->person->avatarUrl()];
 
         return Inertia::render('Events/Show', [
             'event' => [
                 ...$this->card($event),
                 'description' => $event->description,
                 'address' => $event->address,
-                'host' => $event->host->name,
+                'is_virtual' => $event->is_virtual,
+                'stream_url' => $event->stream_url,
+                'stream_embed' => StreamEmbed::for($event->stream_url),
+                'host' => ['name' => $event->host->name, 'person_id' => $event->host->person_id],
                 'rsvp_deadline' => $event->rsvp_deadline?->toIso8601String(),
+                'phase' => $event->phase(),
             ],
             'household' => $mine->map(fn (Rsvp $r) => [
                 'person_id' => $r->person_id,
@@ -69,14 +94,27 @@ class EventController extends Controller
                 'status' => $r->status->value,
             ]),
             'counts' => GuestList::counts($event),
+            'going' => $rsvps->where('status', RsvpStatus::Yes)->sortBy(fn ($r) => $r->person->displayName())->values()->map($face),
+            'maybe' => $rsvps->where('status', RsvpStatus::Maybe)->sortBy(fn ($r) => $r->person->displayName())->values()->map($face),
+            'media' => $event->photos()->get()->map(fn ($p) => $p->card()),
+            'comments' => $event->comments()->with('user')->get()->map(fn ($c) => $c->card($user)),
+            'tagPeople' => $rsvps->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->displayName()])->sortBy('name')->values(),
             'canRsvp' => $user->can('rsvp', $event),
             'canManage' => $canManage,
-            'guests' => $canManage ? $event->rsvps()->with(['person', 'responder'])->get()
+            'invitations' => $canManage ? [
+                'sent' => $rsvps->whereNotNull('invited_at')->count(),
+                'unsent' => $rsvps->whereNull('invited_at')->count(),
+            ] : null,
+            'guests' => $canManage ? $rsvps
                 ->sortBy(fn (Rsvp $r) => [$r->status === RsvpStatus::Pending ? 1 : 0, $r->person->last_name, $r->person->first_name])
                 ->values()
                 ->map(fn (Rsvp $r) => [
+                    'id' => $r->person_id,
                     'name' => $r->person->displayName(),
                     'status' => $r->status->value,
+                    'note' => $r->note,
+                    'invited' => $r->invited_at !== null,
+                    'has_email' => filled($r->person->email),
                     'answered_by' => $r->responder && $r->responder->id !== $r->person_id ? $r->responder->displayName() : null,
                 ]) : [],
         ]);
@@ -88,7 +126,7 @@ class EventController extends Controller
 
         return Inertia::render('Events/Form', [
             'event' => null,
-            'selection' => ['people' => [], 'households' => [], 'groups' => []],
+            'selection' => ['people' => [], 'households' => [], 'tribes' => []],
             ...$this->choices(),
         ]);
     }
@@ -118,6 +156,8 @@ class EventController extends Controller
                 'address' => $event->address,
                 'rsvp_deadline' => $event->rsvp_deadline?->format('Y-m-d\TH:i'),
                 'status' => $event->status->value,
+                'stream_url' => $event->stream_url,
+                'is_virtual' => $event->is_virtual,
                 'cover_url' => $event->cover_path ? route('events.cover', $event) : null,
             ],
             'selection' => GuestList::selection($event),
@@ -176,8 +216,7 @@ class EventController extends Controller
                 ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'household_id' => $p->household_id]),
             'households' => Household::query()->withCount('members')->orderBy('name')->get()
                 ->map(fn (Household $h) => ['id' => $h->id, 'name' => $h->name, 'size' => $h->members_count]),
-            'groups' => Group::query()->withCount('members')->orderBy('name')->get()
-                ->map(fn (Group $g) => ['id' => $g->id, 'name' => $g->name, 'size' => $g->members_count]),
+            'tribes' => $this->tribeOptions(),
         ];
     }
 
@@ -186,16 +225,22 @@ class EventController extends Controller
      */
     private function card(Event $event): array
     {
-        return [
-            'id' => $event->id,
-            'title' => $event->title,
-            'starts_at' => $event->starts_at->toIso8601String(),
-            'ends_at' => $event->ends_at?->toIso8601String(),
-            'all_day' => $event->all_day,
-            'location' => $event->location,
-            'status' => $event->status->value,
-            'cover_url' => $event->cover_path ? route('events.cover', $event) : null,
-            'my_status' => $event->relationLoaded('rsvps') ? $event->rsvps->first()?->status->value : null,
-        ];
+        return $event->card();
+    }
+
+    /** @return list<array{id: int, name: string, size: int, depth: int}> Tribes in tree order, each under its parent. */
+    private function tribeOptions(): array
+    {
+        $all = Tribe::query()->orderBy('name')->get();
+        $out = [];
+        $walk = function ($parentId, int $depth) use (&$walk, &$out, $all) {
+            foreach ($all->where('parent_id', $parentId) as $t) {
+                $out[] = ['id' => $t->id, 'name' => $t->name, 'size' => $t->everyoneIds()->count(), 'depth' => $depth];
+                $walk($t->id, $depth + 1);
+            }
+        };
+        $walk(null, 0);
+
+        return $out;
     }
 }

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     /**
      * The relationships pillar: households, people (with or without a login),
-     * the family links between them, and groups of people.
+     * the family links between them, and the tribes people belong to.
      */
     public function up(): void
     {
@@ -55,25 +55,42 @@ return new class extends Migration
             $table->unique(['person_id', 'relative_id', 'relation']);
         });
 
-        Schema::create('groups', function (Blueprint $table) {
+        // Tribes: the family's own word for its circles. The Millet tribe, the
+        // Ettinger tribe, and inside those Ettinger Illinois or Jeff Millet's.
+        // Not strictly bloodlines, so friends belong too. A tribe may sit
+        // inside a bigger one (parent_id) and be related to others without
+        // being inside them (tribe_links, stored both ways).
+        Schema::create('tribes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('parent_id')->nullable()->constrained('tribes')->nullOnDelete();
             $table->string('name');
+            $table->string('slug')->unique();
             $table->text('description')->nullable();
+            $table->string('cover_path')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
 
-        Schema::create('group_person', function (Blueprint $table) {
-            $table->foreignId('group_id')->constrained()->cascadeOnDelete();
+        Schema::create('person_tribe', function (Blueprint $table) {
+            $table->foreignId('tribe_id')->constrained()->cascadeOnDelete();
             $table->foreignId('person_id')->constrained('people')->cascadeOnDelete();
-            $table->primary(['group_id', 'person_id']);
+            $table->boolean('is_steward')->default(false);
+            $table->primary(['tribe_id', 'person_id']);
+        });
+
+        Schema::create('tribe_links', function (Blueprint $table) {
+            $table->foreignId('tribe_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('related_id')->constrained('tribes')->cascadeOnDelete();
+            $table->string('note')->nullable();
+            $table->primary(['tribe_id', 'related_id']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('group_person');
-        Schema::dropIfExists('groups');
+        Schema::dropIfExists('tribe_links');
+        Schema::dropIfExists('person_tribe');
+        Schema::dropIfExists('tribes');
         Schema::dropIfExists('relationships');
         Schema::table('users', function (Blueprint $table) {
             $table->dropConstrainedForeignId('person_id');

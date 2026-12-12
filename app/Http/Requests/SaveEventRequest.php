@@ -29,6 +29,8 @@ class SaveEventRequest extends FormRequest
             'all_day' => ['boolean'],
             'location' => ['nullable', 'string', 'max:150'],
             'address' => ['nullable', 'string', 'max:255'],
+            'stream_url' => ['nullable', 'url:https', 'max:500'],
+            'is_virtual' => ['boolean'],
             'rsvp_deadline' => ['nullable', 'date', 'before_or_equal:starts_at'],
             'status' => ['required', Rule::enum(EventStatus::class)],
             'cover' => ['nullable', 'image', 'max:10240'],
@@ -37,8 +39,8 @@ class SaveEventRequest extends FormRequest
             'guests.people.*' => ['integer', 'exists:people,id'],
             'guests.households' => ['array'],
             'guests.households.*' => ['integer', 'exists:households,id'],
-            'guests.groups' => ['array'],
-            'guests.groups.*' => ['integer', 'exists:groups,id'],
+            'guests.tribes' => ['array'],
+            'guests.tribes.*' => ['integer', 'exists:tribes,id'],
         ];
     }
 
@@ -52,6 +54,7 @@ class SaveEventRequest extends FormRequest
             'starts_at.required' => 'Pick when the event starts.',
             'ends_at.after_or_equal' => 'The event can’t end before it starts.',
             'rsvp_deadline.before_or_equal' => 'The RSVP deadline should be before the event.',
+            'stream_url.url' => 'The stream link should be a full https:// address (YouTube, Zoom, FaceTime…).',
             'cover.image' => 'The cover has to be an image.',
             'cover.max' => 'The cover image can be at most 10 MB.',
         ];

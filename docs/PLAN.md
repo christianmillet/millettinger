@@ -23,7 +23,12 @@ Scale: a few hundred people, several dozen households, a few hosts to start.
 - Guest lists differ per event; **everyone invited to an event can see its photos**.
 - Admins start as a few hosts; extend later.
 - Family **and** friends. Code lives in `christianmillet/millettinger`.
-- The **family tree is core**, not an extra.
+- The **family tree is core**, not an extra. The site is about **events and relationships**.
+- It should feel like TrojanConnect's community **page for page**: a home page that is the experience (what's live, what's next, photos, people, connections), then drill-down pages: My page, tribe pages, the calendar, each event.
+- **The event page is the hallmark**: the invitation before, the live place during (snapshots, clips, an embedded YouTube/Vimeo stream or a Zoom/FaceTime Join button), and the place to relive it after, even for people who missed it. Everything about an event in one place.
+- **My page** is a person's filtered view: invitations waiting, what's new in their circles, birthdays.
+- **Tribes** (Chris's word): the Millet tribe, the Ettinger tribe, and inside those Ettinger Illinois, Ettinger Florida, the Jeff Millet tribe; the Lopez tribe is *related* to the Millets without being inside them. Not strictly bloodlines, so friends belong too. Tribes nest, relate, have stewards, and each has a page. Inviting a tribe invites its sub-tribes too.
+- **Prayer** stays (a big community thing in TrojanConnect).
 
 ## Stack
 
@@ -43,9 +48,10 @@ Hosting: alongside TrojanConnect on the M4 server (Apache vhost + the same
 - `users` — an optional login on a person (`person_id`), with a `role`: `admin` · `host` · `member`.
 - `households` — a family unit at one address; the RSVP unit.
 - `relationships` — `(person_id, relative_id, relation)` written in both directions (ported from TrojanConnect's `Family::link`). Relations: spouse, parent, child, sibling, grandparent, grandchild, cousin, aunt_uncle, niece_nephew.
-- `groups` + `group_person` — named sets of people for guest lists.
+- `tribes` (`parent_id`, slug, cover) + `person_tribe` (`is_steward`) + `tribe_links` (related tribes, both directions).
+- `photos` (photo or video, optional event, thumb) + `person_photo` tags · `comments` (on events and photos).
 - `events` — title, description, start/end, all-day, location, cover image, RSVP deadline, status (draft/published/cancelled), host.
-- `event_invitations` — the guest list as the host built it: rows naming a person, a household or a group.
+- `event_invitations` — the guest list as the host built it: rows naming a person, a household or a tribe.
 - `rsvps` — the resolved guest list: one row per invited person, with status (pending/yes/no/maybe), who answered, and when. Re-synced when the guest list changes. **Visibility rule:** you can see an event (and later its album) if you have an `rsvps` row, or you host it, or you are an admin.
 
 ## What comes from TrojanConnect

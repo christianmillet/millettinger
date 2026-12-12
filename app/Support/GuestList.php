@@ -6,11 +6,12 @@ use App\Enums\RsvpStatus;
 use App\Models\Event;
 use App\Models\Person;
 use App\Models\Rsvp;
+use App\Models\Tribe;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Turns the guest list a host built (people, households, groups) into one
+ * Turns the guest list a host built (people, households, tribes) into one
  * RSVP row per invited person. Answers already given are kept; people who
  * fell off the list lose their row, and with it access to the event.
  */
@@ -26,16 +27,16 @@ class GuestList
 
         return $ids('person')
             ->merge(Person::query()->whereIn('household_id', $ids('household'))->pluck('id'))
-            ->merge(DB::table('group_person')->whereIn('group_id', $ids('group'))->pluck('person_id'))
+            ->merge(Tribe::query()->whereIn('id', $ids('tribe'))->get()->flatMap(fn (Tribe $t) => $t->everyoneIds()))
             ->map(fn ($id) => (int) $id)
             ->unique()
             ->values();
     }
 
     /**
-     * Replace the guest list with these people, households and groups, then sync RSVPs.
+     * Replace the guest list with these people, households and tribes, then sync RSVPs.
      *
-     * @param  array{people?: list<int>, households?: list<int>, groups?: list<int>}  $guests
+     * @param  array{people?: list<int>, households?: list<int>, tribes?: list<int>}  $guests
      */
     public static function set(Event $event, array $guests): void
     {
@@ -45,7 +46,7 @@ class GuestList
             $rows = collect([
                 'person' => $guests['people'] ?? [],
                 'household' => $guests['households'] ?? [],
-                'group' => $guests['groups'] ?? [],
+                'tribe' => $guests['tribes'] ?? [],
             ])->flatMap(fn (array $ids, string $type) => collect($ids)->unique()->map(fn ($id) => [
                 'invitee_type' => $type, 'invitee_id' => (int) $id,
             ]));
@@ -72,14 +73,14 @@ class GuestList
     /**
      * The guest list as the host built it, for the edit form.
      *
-     * @return array{people: list<int>, households: list<int>, groups: list<int>}
+     * @return array{people: list<int>, households: list<int>, tribes: list<int>}
      */
     public static function selection(Event $event): array
     {
         $invitations = $event->invitations()->get(['invitee_type', 'invitee_id']);
         $ids = fn (string $type) => $invitations->where('invitee_type', $type)->pluck('invitee_id')->map(fn ($id) => (int) $id)->values()->all();
 
-        return ['people' => $ids('person'), 'households' => $ids('household'), 'groups' => $ids('group')];
+        return ['people' => $ids('person'), 'households' => $ids('household'), 'tribes' => $ids('tribe')];
     }
 
     /**

@@ -5,17 +5,19 @@ namespace Database\Seeders;
 use App\Enums\EventStatus;
 use App\Enums\Role;
 use App\Models\Event;
-use App\Models\Group;
 use App\Models\Household;
 use App\Models\Person;
+use App\Models\Tribe;
 use App\Models\User;
+use App\Services\PhotoStore;
+use Illuminate\Http\UploadedFile;
 use App\Support\Family;
 use App\Support\GuestList;
 use Illuminate\Database\Seeder;
 
 /**
  * A small made-up family to click around in locally: three generations,
- * three households, a friends group and two events. Not real people.
+ * three households, a few tribes and two events. Not real people.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -60,8 +62,20 @@ class DatabaseSeeder extends Seeder
         User::create(['name' => 'Jane Jones', 'email' => 'host@example.test', 'person_id' => $aunt->id, 'role' => Role::Host]);
         User::create(['name' => 'Lily Smith', 'email' => 'member@example.test', 'person_id' => $kid1->id, 'role' => Role::Member]);
 
-        $friends = Group::create(['name' => 'Family friends', 'created_by' => $admin->id]);
-        $friends->members()->attach($friend->id);
+        // Tribes nest and relate: the Smith tribe holds Tom's and the Joneses;
+        // the lake friends are related to the Smiths without being inside them.
+        $smithTribe = Tribe::create(['name' => 'The Smith tribe', 'created_by' => $admin->id,
+            'description' => 'Walter and Ruth, and everyone who came after.']);
+        $smithTribe->members()->attach([$grandpa->id => ['is_steward' => true], $grandma->id => ['is_steward' => false]]);
+        $tomTribe = Tribe::create(['name' => 'Tom Smith’s tribe', 'parent_id' => $smithTribe->id, 'created_by' => $admin->id]);
+        $tomTribe->members()->attach([$dad->id => ['is_steward' => true], $mom->id => ['is_steward' => false], $kid1->id => ['is_steward' => false], $kid2->id => ['is_steward' => false]]);
+        $jonesTribe = Tribe::create(['name' => 'The Jones tribe', 'parent_id' => $smithTribe->id, 'created_by' => $admin->id,
+            'description' => 'Denver’s outpost of the Smiths.']);
+        $jonesTribe->members()->attach([$aunt->id => ['is_steward' => true], $uncle->id => ['is_steward' => false], $cousin->id => ['is_steward' => false]]);
+        $friends = Tribe::create(['name' => 'Lake friends', 'created_by' => $admin->id,
+            'description' => 'Not family by blood, family all the same.']);
+        $friends->members()->attach([$friend->id => ['is_steward' => false], $dad->id => ['is_steward' => true]]);
+        Tribe::relate($smithTribe, $friends, 'Summers at the lake since 1995');
 
         $christmas = Event::create([
             'title' => 'Christmas Eve at Grandma’s', 'starts_at' => now()->setDate(now()->year, 12, 24)->setTime(17, 0),
@@ -74,6 +88,41 @@ class DatabaseSeeder extends Seeder
             'title' => 'Fourth of July cookout', 'starts_at' => now()->addYear()->setDate(now()->year + 1, 7, 4)->setTime(16, 0),
             'location' => 'The lake', 'status' => EventStatus::Published, 'host_id' => $admin->id,
         ]);
-        GuestList::set($july, ['households' => [$smiths->id], 'groups' => [$friends->id], 'people' => [$cousin->id]]);
+        GuestList::set($july, ['households' => [$smiths->id], 'tribes' => [$friends->id], 'people' => [$cousin->id]]);
+
+        // A gathering that already happened, with an album and a few words,
+        // so the "relive it" side of an event page has something in it.
+        $reunion = Event::create([
+            'title' => 'Summer reunion at the lake', 'starts_at' => now()->subMonths(5)->setTime(11, 0),
+            'ends_at' => now()->subMonths(5)->setTime(20, 0), 'location' => 'The lake', 'status' => EventStatus::Published,
+            'host_id' => $admin->id, 'description' => 'Three generations, one dock, too many hot dogs.',
+            'stream_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        ]);
+        GuestList::set($reunion, ['tribes' => [$smithTribe->id, $friends->id]]);
+        $reunion->rsvps()->update(['status' => 'yes', 'responded_at' => now()->subMonths(6)]);
+
+        if (function_exists('imagecreatetruecolor')) {
+            $store = app(PhotoStore::class);
+            $captions = ['The whole crew on the dock', 'Grandpa at the grill', 'Cannonball contest', 'Sunset from the porch',
+                'Cousins on the swing', 'Cake time', 'Fireflies', 'Last swim of the day'];
+            $palette = [[38, 84, 124], [239, 71, 111], [255, 209, 102], [6, 214, 160], [17, 138, 178], [7, 59, 76], [242, 132, 130], [132, 165, 157]];
+            foreach ($captions as $i => $caption) {
+                $file = UploadedFile::fake()->image("lake-{$i}.jpg", $i % 3 === 0 ? 1200 : 1600, $i % 3 === 0 ? 1600 : 1000);
+                $img = imagecreatefromjpeg($file->getPathname());
+                [$r, $g, $b] = $palette[$i];
+                $w = imagesx($img);
+                $h = imagesy($img);
+                for ($y = 0; $y < $h; $y += 4) {
+                    $t = $y / $h;
+                    imagefilledrectangle($img, 0, $y, $w, $y + 3, imagecolorallocate($img, (int) ($r * (1 - $t * .5)), (int) ($g * (1 - $t * .5)), (int) ($b * (1 - $t * .5))));
+                }
+                imagejpeg($img, $file->getPathname(), 85);
+                $photo = $store->store($file, $admin, ['event_id' => $reunion->id, 'caption' => $caption]);
+                $photo->people()->attach([$i % 2 ? $kid1->id : $grandpa->id => ['tagged_by' => $admin->id]]);
+            }
+        }
+
+        $reunion->comments()->create(['user_id' => $admin->id, 'body' => 'Best one yet. Same time next year?']);
+        $reunion->comments()->create(['user_id' => User::where('email', 'member@example.test')->value('id'), 'body' => 'Sam still owes me a rematch on the cannonballs.']);
     }
 }

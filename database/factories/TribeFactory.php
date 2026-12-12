@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Group;
+use App\Models\Tribe;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Group>
+ * @extends Factory<Tribe>
  */
-class GroupFactory extends Factory
+class TribeFactory extends Factory
 {
     /**
      * @return array<string, mixed>

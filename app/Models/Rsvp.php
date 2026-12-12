@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** One invited person's answer. A row existing is what makes someone a guest. */
-#[Fillable(['event_id', 'person_id', 'status', 'responded_by', 'responded_at', 'note'])]
+#[Fillable(['event_id', 'person_id', 'status', 'responded_by', 'responded_at', 'note', 'invited_at'])]
 class Rsvp extends Model
 {
     /**
@@ -18,7 +18,7 @@ class Rsvp extends Model
     {
         return [
             'status' => RsvpStatus::class,
-            'responded_at' => 'datetime',
+            'responded_at' => 'datetime', 'invited_at' => 'datetime',
         ];
     }
 

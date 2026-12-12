@@ -55,7 +55,7 @@ class SignInController extends Controller
         $request->session()->regenerate();
         $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
 
-        return redirect()->intended(route('calendar'));
+        return redirect()->intended(route('home'));
     }
 
     public function destroy(Request $request): RedirectResponse

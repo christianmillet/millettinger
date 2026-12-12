@@ -29,7 +29,7 @@ it('signs in with a valid link and refuses a tampered one', function () {
     $this->get($url.'x')->assertForbidden();
     $this->assertGuest();
 
-    $this->get($url)->assertRedirect(route('calendar'));
+    $this->get($url)->assertRedirect(route('home'));
     $this->assertAuthenticatedAs($user);
 });
 
@@ -42,5 +42,5 @@ it('refuses an expired link', function () {
 });
 
 it('sends guests to sign in', function () {
-    $this->get(route('calendar'))->assertRedirect(route('login'));
+    $this->get(route('home'))->assertRedirect(route('login'));
 });

@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 #[Fillable([
     'first_name', 'last_name', 'nickname', 'maiden_name', 'birth_date', 'death_date',
-    'deceased', 'email', 'phone', 'household_id', 'created_by',
+    'deceased', 'email', 'phone', 'bio', 'avatar_path', 'household_id', 'created_by',
 ])]
 class Person extends Model
 {
@@ -57,16 +57,27 @@ class Person extends Model
         return $this->hasMany(Relationship::class);
     }
 
-    /** @return BelongsToMany<Group, $this> */
-    public function groups(): BelongsToMany
+    /** @return BelongsToMany<Tribe, $this> */
+    public function tribes(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class);
+        return $this->belongsToMany(Tribe::class);
     }
 
     /** @return HasMany<Rsvp, $this> */
     public function rsvps(): HasMany
     {
         return $this->hasMany(Rsvp::class);
+    }
+
+    /** @return BelongsToMany<Photo, $this> */
+    public function photos(): BelongsToMany
+    {
+        return $this->belongsToMany(Photo::class);
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? route('people.avatar', $this) : null;
     }
 
     /** "Bob Millet", or "Bobby Millet" when he goes by a nickname. */

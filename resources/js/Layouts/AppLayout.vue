@@ -1,30 +1,31 @@
 <script setup>
 import { computed } from 'vue'
-import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { Head, usePage } from '@inertiajs/vue3'
+import CommunityHeader from '@/Components/CommunityHeader.vue'
 
-defineProps({ title: { type: String, default: '' } })
+// The community shell, as in TrojanConnect: the header, a status line when
+// something was just saved, and the page. `framed` pages sit inside the
+// page frame; band pages (Home, My page) run edge to edge and frame themselves.
+defineProps({
+    title: { type: String, default: '' },
+    framed: { type: Boolean, default: true },
+})
 
 const page = usePage()
-const user = computed(() => page.props.auth.user)
 const status = computed(() => page.props.flash?.status)
 </script>
 
 <template>
     <Head :title="title" />
-    <div class="min-h-screen">
-        <header class="border-b border-sand-200 bg-white">
-            <nav class="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
-                <Link :href="route('calendar')" class="text-lg font-semibold text-blue-900">Millettinger</Link>
-                <template v-if="user">
-                    <Link :href="route('calendar')" class="text-sm text-gray-700 hover:text-blue-900">Calendar</Link>
-                    <Link v-if="user.person_id" :href="route('people.tree', user.person_id)" class="text-sm text-gray-700 hover:text-blue-900">Family tree</Link>
-                    <span class="ml-auto text-sm text-gray-500">{{ user.name }}</span>
-                    <button type="button" class="text-sm text-gray-500 hover:text-blue-900" @click="router.post(route('logout'))">Sign out</button>
-                </template>
-            </nav>
-        </header>
-        <main class="mx-auto max-w-5xl px-4 py-8">
-            <p v-if="status" class="mb-6 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-900">{{ status }}</p>
+    <div class="min-h-screen bg-gray-50">
+        <CommunityHeader />
+        <div v-if="status" class="page-frame pt-4">
+            <p role="status" class="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-900">{{ status }}</p>
+        </div>
+        <main v-if="framed" class="page-frame py-8">
+            <slot />
+        </main>
+        <main v-else class="pb-10">
             <slot />
         </main>
     </div>
