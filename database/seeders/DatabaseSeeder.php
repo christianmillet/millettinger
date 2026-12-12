@@ -10,10 +10,10 @@ use App\Models\Person;
 use App\Models\Tribe;
 use App\Models\User;
 use App\Services\PhotoStore;
-use Illuminate\Http\UploadedFile;
 use App\Support\Family;
 use App\Support\GuestList;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 
 /**
  * A small made-up family to click around in locally: three generations,

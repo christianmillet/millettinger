@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\Person;
 use App\Models\Relationship;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The people one person already knows, read straight from the records, after
