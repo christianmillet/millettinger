@@ -36,6 +36,11 @@ class EventController extends Controller
         $mine = fn () => Event::query()->visibleTo($user)
             ->with(['rsvps' => fn ($q) => $q->where('person_id', $user->person_id ?? 0)]);
 
+        // The next gathering is the big one at the top; the rest follow as cards.
+        $upcoming = $mine()->where('starts_at', '>=', now()->startOfDay())->where('status', 'published')
+            ->orderBy('starts_at')->limit(13)->get();
+        $featured = $upcoming->first();
+
         return Inertia::render('Events/Index', [
             'month' => $month->format('Y-m'),
             'monthLabel' => $month->format('F Y'),
@@ -45,8 +50,13 @@ class EventController extends Controller
             'gridEnd' => $gridEnd->toDateString(),
             'inMonth' => $mine()->whereBetween('starts_at', [$gridStart, $gridEnd->copy()->endOfDay()])
                 ->orderBy('starts_at')->get()->map(fn (Event $e) => $this->card($e)),
-            'upcoming' => $mine()->where('starts_at', '>=', now()->startOfDay())
-                ->orderBy('starts_at')->limit(12)->get()->map(fn (Event $e) => $this->card($e)),
+            'featured' => $featured ? [
+                ...$this->card($featured),
+                'description' => str($featured->description)->limit(280)->toString(),
+                'host' => $featured->host?->name,
+                'going' => $featured->rsvps()->where('status', 'yes')->count(),
+            ] : null,
+            'upcoming' => $upcoming->skip(1)->values()->map(fn (Event $e) => $this->card($e)),
             'canCreate' => $user->can('create', Event::class),
         ]);
     }

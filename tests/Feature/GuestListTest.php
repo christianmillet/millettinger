@@ -54,15 +54,19 @@ it('hides drafts from guests', function () {
 
     $this->actingAs($guest)->get(route('events.show', $event))->assertForbidden();
     $this->actingAs($guest)->get(route('calendar'))
-        ->assertInertia(fn ($page) => $page->component('Events/Index')->has('upcoming', 0));
+        ->assertInertia(fn ($page) => $page->component('Events/Index')->where('featured', null)->has('upcoming', 0));
 });
 
 it('lists the events a person is invited to on their calendar', function () {
     $guest = User::factory()->forPerson()->create();
-    $mine = Event::factory()->create(['title' => 'Christmas Eve']);
+    $mine = Event::factory()->create(['title' => 'Christmas Eve', 'starts_at' => now()->addWeek()]);
+    $later = Event::factory()->create(['title' => 'Fourth of July', 'starts_at' => now()->addMonths(6)]);
     Event::factory()->create(['title' => 'Not mine']);
     GuestList::set($mine, ['people' => [$guest->person_id]]);
+    GuestList::set($later, ['people' => [$guest->person_id]]);
 
+    // The next one is the big featured event; the rest follow as cards.
     $this->actingAs($guest)->get(route('calendar'))
-        ->assertInertia(fn ($page) => $page->has('upcoming', 1)->where('upcoming.0.title', 'Christmas Eve')->where('upcoming.0.my_status', 'pending'));
+        ->assertInertia(fn ($page) => $page->where('featured.title', 'Christmas Eve')->where('featured.my_status', 'pending')
+            ->has('upcoming', 1)->where('upcoming.0.title', 'Fourth of July'));
 });
