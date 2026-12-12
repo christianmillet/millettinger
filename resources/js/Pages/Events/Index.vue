@@ -45,14 +45,10 @@ const dot = { pending: 'bg-amber-400', yes: 'bg-emerald-500', maybe: 'bg-blue-40
 
 <template>
     <AppLayout title="Calendar">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <h1 class="text-3xl font-bold tracking-tight text-gray-900">Coming up</h1>
-            <Link v-if="canCreate" :href="route('events.create')" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">New event</Link>
-        </div>
-
+        <h1 class="sr-only">Calendar</h1>
         <!-- The next gathering, big. -->
         <Link v-if="featured" :href="route('events.show', featured.id)"
-              class="group mt-6 grid overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:border-blue-300 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+              class="group grid overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:border-blue-300 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div class="aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-950 to-blue-700 lg:aspect-auto lg:min-h-80">
                 <img v-if="featured.cover_url" :src="featured.cover_url" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
                 <div v-else class="flex h-full items-center justify-center p-8 text-center font-serif text-4xl font-semibold text-white">{{ featured.title }}</div>
@@ -73,7 +69,7 @@ const dot = { pending: 'bg-amber-400', yes: 'bg-emerald-500', maybe: 'bg-blue-40
                 </span>
             </div>
         </Link>
-        <p v-else class="mt-6 rounded-xl bg-white p-6 text-center text-gray-500 ring-1 ring-gray-200">Nothing coming up yet.</p>
+        <p v-else class="rounded-xl bg-white p-6 text-center text-gray-500 ring-1 ring-gray-200">Nothing coming up yet.</p>
 
         <!-- Then the rest, smaller. -->
         <section v-if="upcoming.length" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
