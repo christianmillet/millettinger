@@ -62,7 +62,7 @@ const shownTribes = computed(() => props.tribes.filter((t) => t.name.toLowerCase
                 <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
                     <h2 class="font-semibold text-gray-900">Related to</h2>
                     <div class="mt-4 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-                        <p class="text-sm text-gray-600 sm:pb-2">{{ form.first_name || 'They' }} is the</p>
+                        <p class="text-sm text-gray-600 sm:pb-2">{{ form.first_name || 'This person' }} is the</p>
                         <select v-model="form.relation" :class="field" class="sm:w-44">
                             <option v-for="r in relations" :key="r.value" :value="r.value">{{ r.label.toLowerCase() }}</option>
                         </select>
