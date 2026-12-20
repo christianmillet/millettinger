@@ -82,7 +82,7 @@ class PersonController extends Controller
             'title' => $e->title,
             'starts_at' => $e->starts_at->toIso8601String(),
             'location' => $e->location,
-            'cover_url' => $e->cover_path ? route('events.cover', $e) : null,
+            'cover_url' => $e->coverUrl(),
             'status' => $e->rsvps->first()?->status->value,
             'photos' => $e->photos_count,
         ];
@@ -174,10 +174,16 @@ class PersonController extends Controller
 
         $birthdays = Birthdays::within($circle, 45, $me->id);
 
+        // A trail of what moved them, across every event.
+        $loved = Photo::query()->visibleTo($user)->with('event')->where('kind', 'photo')
+            ->join('hearts', fn ($j) => $j->on('hearts.photo_id', '=', 'photos.id')->where('hearts.user_id', $user->id))
+            ->select('photos.*')->orderByDesc('hearts.created_at')->limit(12)->get();
+
         return [
             'waiting' => $waiting->map(fn (Event $e) => ['id' => $e->id, 'title' => $e->title, 'starts_at' => $e->starts_at->toIso8601String(),
-                'cover_url' => $e->cover_path ? route('events.cover', $e) : null, 'location' => $e->location]),
+                'cover_url' => $e->coverUrl(), 'location' => $e->location]),
             'photos' => $photos->map(fn (Photo $p) => $p->card()),
+            'loved' => $loved->map(fn (Photo $p) => $p->card()),
             'comments' => $comments->map(fn (Comment $c) => [...$c->card($user), 'event' => ['id' => $c->commentable_id, 'title' => $c->commentable?->title]]),
             'birthdays' => $birthdays,
             'circleSize' => $circle->count() - 1,

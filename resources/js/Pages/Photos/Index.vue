@@ -55,7 +55,7 @@ const chip = (active) => ['shrink-0 rounded-full px-3 py-1.5 text-sm font-medium
         <div v-if="!album && albums.length" class="mt-8">
             <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-900">Albums</h2>
             <div class="mt-3 flex snap-x gap-4 overflow-x-auto pb-3">
-                <Link v-for="a in albums" :key="a.id" :href="route('photos', { album: a.id })" class="group w-48 shrink-0 snap-start">
+                <Link v-for="a in albums" :key="a.id" :href="route('events.album', a.id)" class="group w-48 shrink-0 snap-start">
                     <div class="grid aspect-square grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-xl bg-gray-200">
                         <img v-for="(src, i) in a.covers" :key="i" :src="src" alt="" loading="lazy" :class="['h-full w-full object-cover', a.covers.length === 1 ? 'col-span-2 row-span-2' : '']" />
                     </div>

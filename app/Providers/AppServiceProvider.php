@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Chapter;
 use App\Models\Event;
 use App\Models\Household;
 use App\Models\Moment;
@@ -45,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
             'moment' => Moment::class,
             'pet' => Pet::class,
             'place' => Place::class,
+            'chapter' => Chapter::class,
         ]);
     }
 }

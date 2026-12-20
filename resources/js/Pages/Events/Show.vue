@@ -88,7 +88,8 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                 </p>
                 <div class="mt-6 flex flex-wrap gap-3">
                     <a v-if="event.stream_url && phase !== 'after'" href="#live" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">● Watch live</a>
-                    <a href="#album" class="rounded-lg bg-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/25">{{ phase === 'after' ? 'See the photos' : 'Photos & clips' }}</a>
+                    <Link v-if="phase === 'after'" :href="route('events.album', event.id)" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-blue-950 hover:bg-white/90">Relive it</Link>
+                    <a v-else href="#album" class="rounded-lg bg-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/25">Photos &amp; clips</a>
                     <Link v-if="canManage" :href="route('events.edit', event.id)" class="rounded-lg bg-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/25">Edit event</Link>
                 </div>
             </div>
@@ -120,7 +121,7 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                         <template #aside>
                             <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:border-blue-200 hover:bg-blue-50"
                                     @click="showUpload = !showUpload">{{ showUpload ? 'Cancel' : '+ Add photos or clips' }}</button>
-                            <Link v-if="media.length" :href="route('photos', { album: event.id })" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:border-blue-200 hover:bg-blue-50">Album →</Link>
+                            <Link v-if="media.length" :href="route('events.album', event.id)" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:border-blue-200 hover:bg-blue-50">Open the album →</Link>
                         </template>
                     </ChapterHead>
                     <PhotoUploader v-if="showUpload" :event-id="event.id" :people="tagPeople" @done="showUpload = false" />

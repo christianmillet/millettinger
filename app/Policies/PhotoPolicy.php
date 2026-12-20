@@ -17,6 +17,9 @@ class PhotoPolicy
         if (! $photo->isShown()) {
             return $this->review($user);
         }
+        if ($photo->hiddenFrom($user)) {
+            return false;
+        }
         if ($photo->event) {
             return $user->can('view', $photo->event);
         }
@@ -31,6 +34,23 @@ class PhotoPolicy
             || $photo->uploaded_by === $user->id
             || ($photo->event && $photo->event->host_id === $user->id)
             || ($photo->moment && $photo->moment->posted_by === $user->id);
+    }
+
+    /** Which chapter a photo sits in: the host, or whoever added it. */
+    public function move(User $user, Photo $photo): bool
+    {
+        return $this->update($user, $photo);
+    }
+
+    /** Hiding is for the people in it; showing it again only for whoever hid it. */
+    public function hide(User $user, Photo $photo): bool
+    {
+        return $this->view($user, $photo) && ! $photo->isHidden() && $photo->canBeHiddenBy($user);
+    }
+
+    public function unhide(User $user, Photo $photo): bool
+    {
+        return $photo->isHidden() && $photo->hidden_by === $user->id;
     }
 
     public function delete(User $user, Photo $photo): bool

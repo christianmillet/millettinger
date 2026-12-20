@@ -18,8 +18,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * filter has cleared it (or a host has released it).
  */
 #[Fillable([
-    'event_id', 'moment_id', 'uploaded_by', 'kind', 'mime', 'disk', 'path', 'thumb_path', 'width', 'height', 'caption', 'taken_on',
-    'screening', 'screening_note', 'reviewed_by', 'reviewed_at',
+    'event_id', 'moment_id', 'chapter_id', 'uploaded_by', 'kind', 'mime', 'disk', 'path', 'thumb_path', 'width', 'height', 'caption', 'taken_on',
+    'screening', 'screening_note', 'reviewed_by', 'reviewed_at', 'hidden_at', 'hidden_by',
 ])]
 class Photo extends Model
 {
@@ -31,7 +31,7 @@ class Photo extends Model
      */
     protected function casts(): array
     {
-        return ['taken_on' => 'date', 'reviewed_at' => 'datetime', 'screening' => Screening::class];
+        return ['taken_on' => 'date', 'reviewed_at' => 'datetime', 'hidden_at' => 'datetime', 'screening' => Screening::class];
     }
 
     /** @return BelongsTo<Event, $this> */
@@ -46,9 +46,54 @@ class Photo extends Model
         return $this->belongsTo(Moment::class);
     }
 
+    /** @return BelongsTo<Chapter, $this> */
+    public function chapter(): BelongsTo
+    {
+        return $this->belongsTo(Chapter::class);
+    }
+
+    /** @return BelongsToMany<User, $this> Everyone who hearted it. Hearts are public, not a private list. */
+    public function hearts(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'hearts')->withPivot('created_at');
+    }
+
     public function isShown(): bool
     {
         return $this->screening !== Screening::Held;
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
+    }
+
+    /**
+     * Who still sees a photo someone in it hid: the person who hid it, the
+     * uploader, the event's host and admins. Nobody else.
+     */
+    public function hiddenFrom(User $user): bool
+    {
+        return $this->isHidden()
+            && ! $user->isAdmin()
+            && $this->hidden_by !== $user->id
+            && $this->uploaded_by !== $user->id
+            && $this->event?->host_id !== $user->id;
+    }
+
+    /**
+     * Anyone named in the photo can hide it, and for a child the adults in
+     * the child's household can. No asking the uploader or a host.
+     */
+    public function canBeHiddenBy(User $user): bool
+    {
+        $me = $user->person;
+        if (! $me) {
+            return false;
+        }
+
+        return $this->people->contains(fn (Person $p) => $p->id === $me->id
+            || ($me->household_id && $p->household_id === $me->household_id && $me->isAdult() && ! $p->isAdult()));
     }
 
     /** @return BelongsTo<User, $this> */
@@ -70,7 +115,8 @@ class Photo extends Model
     }
 
     /**
-     * Held photos are seen by no one. An event's photos are seen by everyone
+     * Held photos are seen by no one, and a photo someone in it hid only by
+     * the few who still see it ({@see hiddenFrom()}). An event's photos are seen by everyone
      * who can see the event, a moment's by the moment's audience. A photo
      * with neither (from before Memories) by everyone signed in.
      *
@@ -80,6 +126,11 @@ class Photo extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return $query->whereIn('screening', Screening::shown())
+            ->when(! $user->isAdmin(), fn (Builder $q) => $q->where(fn (Builder $h) => $h
+                ->whereNull('hidden_at')
+                ->orWhere('hidden_by', $user->id)
+                ->orWhere('uploaded_by', $user->id)
+                ->orWhereIn('event_id', Event::query()->where('host_id', $user->id)->select('id'))))
             ->where(fn (Builder $q) => $q
                 ->where(fn (Builder $loose) => $loose->whereNull('event_id')->whereNull('moment_id'))
                 ->orWhereIn('event_id', Event::query()->visibleTo($user)->select('id'))
@@ -104,6 +155,10 @@ class Photo extends Model
             'caption' => $this->caption,
             'event' => $this->event ? ['id' => $this->event->id, 'title' => $this->event->title] : null,
             'moment_id' => $this->moment_id,
+            'chapter_id' => $this->chapter_id,
+            'hearts' => $this->hearts_count ?? null,
+            'comments' => $this->comments_count ?? null,
+            'hidden' => $this->isHidden(),
         ];
     }
 }

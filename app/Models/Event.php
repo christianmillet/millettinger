@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'title', 'description', 'starts_at', 'ends_at', 'all_day', 'location', 'address', 'stream_url', 'is_virtual',
-    'cover_path', 'rsvp_deadline', 'status', 'host_id',
+    'cover_path', 'cover_photo_id', 'rsvp_deadline', 'status', 'host_id',
 ])]
 class Event extends Model
 {
@@ -55,10 +55,46 @@ class Event extends Model
         return $this->hasMany(Rsvp::class);
     }
 
-    /** @return HasMany<Photo, $this> The album, without anything the image filter is holding back. */
+    /** @return HasMany<Photo, $this> The album, without anything the image filter is holding back or someone in it hid. */
     public function photos(): HasMany
     {
-        return $this->hasMany(Photo::class)->whereIn('screening', Screening::shown())->latest();
+        return $this->hasMany(Photo::class)->whereIn('screening', Screening::shown())->whereNull('hidden_at')->latest();
+    }
+
+    /** @return HasMany<Chapter, $this> */
+    public function chapters(): HasMany
+    {
+        return $this->hasMany(Chapter::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** @return BelongsTo<Photo, $this> The photo or clip the host picked to open the album on. */
+    public function coverPhoto(): BelongsTo
+    {
+        return $this->belongsTo(Photo::class, 'cover_photo_id');
+    }
+
+    /**
+     * The event's face everywhere (event page, album, calendar, home): the
+     * host's pick from the album, or the invitation graphic until they pick.
+     * Places that can only show a picture ask for a still, and get the
+     * invitation graphic when the pick is a clip.
+     */
+    public function coverUrl(bool $still = true): ?string
+    {
+        $photo = $this->coverPick();
+        if ($photo && (! $still || $photo->kind === 'photo')) {
+            return route('photos.file', $photo);
+        }
+
+        return $this->cover_path ? route('events.cover', $this) : null;
+    }
+
+    /** The cover pick, unless it has since been held back or hidden by someone in it. */
+    public function coverPick(): ?Photo
+    {
+        $photo = $this->cover_photo_id ? $this->coverPhoto : null;
+
+        return $photo && $photo->isShown() && ! $photo->isHidden() ? $photo : null;
     }
 
     /** @return MorphMany<Comment, $this> */
@@ -101,7 +137,7 @@ class Event extends Model
             'location' => $this->location,
             'is_virtual' => $this->is_virtual,
             'status' => $this->status->value,
-            'cover_url' => $this->cover_path ? route('events.cover', $this) : null,
+            'cover_url' => $this->coverUrl(),
             'my_status' => $this->relationLoaded('rsvps') ? $this->rsvps->first()?->status->value : null,
         ];
     }

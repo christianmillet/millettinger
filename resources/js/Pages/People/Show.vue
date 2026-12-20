@@ -116,6 +116,10 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                         <p v-if="!mine.photos.length && !mine.comments.length" class="rounded-xl border border-dashed border-gray-300 bg-white px-5 py-6 text-center text-sm text-gray-500">
                             Nothing new yet. Photos and comments from your family’s events will show up here.
                         </p>
+                        <div v-if="mine.loved?.length" class="space-y-4 pt-6">
+                            <ChapterHead title="Photos I loved" :count="mine.loved.length" line="Every photo you gave a heart, across every event, newest first." />
+                            <PhotoMosaic :photos="mine.loved" mode="grid" @open="viewing = $event" />
+                        </div>
                     </section>
                     <aside class="space-y-4">
                         <section class="rounded-2xl border border-gray-200 bg-white p-5">
@@ -287,6 +291,6 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
             </div>
         </Band>
 
-        <PhotoViewer v-model:current="viewing" :photos="[...(mine?.photos || []), ...photos].filter((p) => p.kind === 'photo')" />
+        <PhotoViewer v-model:current="viewing" :photos="[...(mine?.photos || []), ...(mine?.loved || []), ...photos].filter((p) => p.kind === 'photo')" />
     </AppLayout>
 </template>
