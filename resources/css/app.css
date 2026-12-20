@@ -2,8 +2,46 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../js';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Warm neutrals carried over from TrojanConnect's family tree. */
+    --color-sand-50: #f6f1e7;
+    --color-sand-200: #e3dbc9;
+    --color-sand-300: #d9cfb8;
+    --color-sand-600: #8a7f6a;
+    --color-sand-800: #5b5345;
+}
+
+/* The site's one width, from TrojanConnect: the header and every page frame
+   share it, so the logo and the content start on the same line. */
+@utility page-frame {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1rem;
+
+    @media (width >= 40rem) {
+        padding-inline: 1.5rem;
+    }
+
+    @media (width >= 64rem) {
+        padding-inline: 2rem;
+    }
+}
+
+/* Form fields get a visible box everywhere (no forms plugin); a page's own classes still win on color and radius. */
+@layer base {
+    input:where(:not([type='checkbox'], [type='radio'], [type='file'], [type='range'])),
+    select,
+    textarea {
+        border: 1px solid var(--color-gray-300);
+        border-radius: 0.5rem;
+        background-color: white;
+        padding: 0.5rem 0.75rem;
+    }
 }
