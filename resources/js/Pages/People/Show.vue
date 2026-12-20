@@ -6,6 +6,7 @@ import Avatar from '@/Components/Avatar.vue'
 import Band from '@/Components/Band.vue'
 import ChapterHead from '@/Components/ChapterHead.vue'
 import EventTile from '@/Components/EventTile.vue'
+import MomentTimeline from '@/Components/MomentTimeline.vue'
 import PhotoMosaic from '@/Components/PhotoMosaic.vue'
 import PhotoUploader from '@/Components/PhotoUploader.vue'
 import PhotoViewer from '@/Components/PhotoViewer.vue'
@@ -17,6 +18,9 @@ const props = defineProps({
     mine: { type: [Object, null], default: null },
     person: { type: Object, required: true },
     family: { type: Array, default: () => [] },
+    story: { type: Array, default: () => [] },
+    pets: { type: Array, default: () => [] },
+    canAddPet: { type: Boolean, default: false },
     familyCount: { type: Number, default: 0 },
     tribes: { type: Array, default: () => [] },
     photos: { type: Array, default: () => [] },
@@ -145,6 +149,20 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
             </section>
         </div>
 
+        <!-- Their story: moments they're in and gatherings they went to, year by year. -->
+        <Band tone="white" title="Story">
+            <ChapterHead :title="isOwner ? 'Your story' : `${first}’s story`" :count="story.length"
+                         :line="isOwner ? 'Your moments and milestones, and the gatherings you went to.' : `${first}’s moments and milestones, and the gatherings they went to.`">
+                <template #aside>
+                    <Link :href="route('memories.create', { person: person.id })" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:border-blue-200 hover:bg-blue-50">+ Add a moment</Link>
+                </template>
+            </ChapterHead>
+            <MomentTimeline v-if="story.length" :items="story" cols="sm:grid-cols-2 lg:grid-cols-4" class="mt-6 bg-white" />
+            <p v-else class="mt-6 rounded-xl border border-dashed border-gray-300 bg-white px-5 py-7 text-center text-sm text-gray-500">
+                Nothing yet. Moments {{ isOwner ? 'you’re' : `${first} is` }} in will build {{ isOwner ? 'your' : 'their' }} story here, year by year.
+            </p>
+        </Band>
+
         <!-- Family: the strip, closest first, with "+ Add family". -->
         <Band tone="sand" title="Family">
             <ChapterHead title="Family" :count="familyCount" :line="person.household ? `Lives with ${person.household.name}.` : null" :href="route('people.tree', person.id)" cta="See the tree →">
@@ -204,6 +222,18 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                           class="flex items-center gap-2 rounded-full border border-sand-300 bg-white py-1 pl-1 pr-3 text-sm hover:border-blue-200">
                         <Avatar :name="m.name" :src="m.avatar" size="h-7 w-7 text-xs" />{{ m.name }}
                     </Link>
+                </div>
+            </div>
+
+            <div v-if="pets.length || canAddPet" class="mt-6">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-sand-600">Pets</p>
+                <div class="flex flex-wrap gap-2">
+                    <Link v-for="p in pets" :key="p.id" :href="route('pets.show', p.id)"
+                          class="flex items-center gap-2 rounded-full border border-sand-300 bg-white py-1 pl-1 pr-3 text-sm hover:border-blue-200">
+                        <Avatar :name="p.name" :src="p.avatar" size="h-7 w-7 text-xs" />{{ p.name }}<span v-if="p.gone" class="text-xs italic text-sand-600">remembered</span>
+                    </Link>
+                    <Link v-if="canAddPet" :href="route('pets.create', $page.props.auth.user.can_host ? { household: person.household_id } : {})"
+                          class="rounded-full border border-dashed border-sand-400 px-3 py-1 text-sm text-blue-900 hover:border-blue-300">+ Add a pet</Link>
                 </div>
             </div>
 

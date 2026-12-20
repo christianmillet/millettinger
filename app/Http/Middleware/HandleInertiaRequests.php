@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Screening;
+use App\Models\Photo;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -32,6 +34,8 @@ class HandleInertiaRequests extends Middleware
                     'person_id' => $user->person_id,
                     'role' => $user->role->value,
                     'can_host' => $user->canHost(),
+                    // Photos the image filter is holding for a host to look at.
+                    'to_review' => $user->canHost() ? Photo::query()->where('screening', Screening::Held->value)->count() : 0,
                 ] : null,
             ],
             'flash' => ['status' => fn () => $request->session()->get('status')],

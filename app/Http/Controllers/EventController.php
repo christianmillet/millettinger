@@ -11,6 +11,7 @@ use App\Models\Person;
 use App\Models\Rsvp;
 use App\Models\Tribe;
 use App\Support\GuestList;
+use App\Support\PictureCheck;
 use App\Support\StreamEmbed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -143,6 +144,7 @@ class EventController extends Controller
 
     public function store(SaveEventRequest $request): RedirectResponse
     {
+        PictureCheck::ensure($request->file('cover'), 'cover');
         $event = Event::create([...$this->attributes($request), 'host_id' => $request->user()->id]);
         $this->saveCover($request, $event);
         GuestList::set($event, $request->validated('guests') ?? []);
@@ -177,6 +179,7 @@ class EventController extends Controller
 
     public function update(SaveEventRequest $request, Event $event): RedirectResponse
     {
+        PictureCheck::ensure($request->file('cover'), 'cover');
         $event->update($this->attributes($request));
         $this->saveCover($request, $event);
         GuestList::set($event, $request->validated('guests') ?? []);

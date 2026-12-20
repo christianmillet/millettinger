@@ -19,4 +19,10 @@ class Household extends Model
     {
         return $this->hasMany(Person::class);
     }
+
+    /** @return HasMany<Pet, $this> */
+    public function pets(): HasMany
+    {
+        return $this->hasMany(Pet::class)->orderBy('name');
+    }
 }

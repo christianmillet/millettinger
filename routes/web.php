@@ -7,8 +7,11 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\MomentController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PetController;
 use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RsvpController;
 use App\Http\Controllers\TribeController;
 use Illuminate\Support\Facades\Route;
@@ -60,7 +63,29 @@ Route::middleware('auth')->group(function () {
     Route::post('/tribes/{tribe}/related', [TribeController::class, 'relate'])->name('tribes.related.store');
     Route::delete('/tribes/{tribe}/related/{other}', [TribeController::class, 'unrelate'])->name('tribes.related.destroy');
 
-    // Photos
+    // Memories: moments and past events in one stream
+    Route::get('/memories', [MomentController::class, 'index'])->name('memories');
+    Route::get('/memories/add', [MomentController::class, 'create'])->name('memories.create');
+    Route::post('/memories', [MomentController::class, 'store'])->name('memories.store');
+    Route::get('/memories/review', [ReviewController::class, 'index'])->name('review');
+    Route::post('/memories/review/{photo}/release', [ReviewController::class, 'release'])->name('review.release');
+    Route::delete('/memories/review/{photo}', [ReviewController::class, 'remove'])->name('review.remove');
+    Route::get('/memories/{moment}', [MomentController::class, 'show'])->whereNumber('moment')->name('memories.show');
+    Route::get('/memories/{moment}/edit', [MomentController::class, 'edit'])->name('memories.edit');
+    Route::post('/memories/{moment}', [MomentController::class, 'update'])->name('memories.update');
+    Route::delete('/memories/{moment}', [MomentController::class, 'destroy'])->name('memories.destroy');
+    Route::post('/memories/{moment}/photos', [MomentController::class, 'photos'])->name('memories.photos');
+    Route::delete('/memories/{moment}/people/{person}', [MomentController::class, 'untag'])->name('memories.untag');
+
+    // Pets: a household's, with a small page and story, off the tree
+    Route::get('/pets/add', [PetController::class, 'create'])->name('pets.create');
+    Route::post('/pets', [PetController::class, 'store'])->name('pets.store');
+    Route::get('/pets/{pet}', [PetController::class, 'show'])->name('pets.show');
+    Route::get('/pets/{pet}/edit', [PetController::class, 'edit'])->name('pets.edit');
+    Route::post('/pets/{pet}', [PetController::class, 'update'])->name('pets.update');
+    Route::get('/pets/{pet}/avatar', [PetController::class, 'avatar'])->name('pets.avatar');
+
+    // Photos (event albums; Memories is the front door now)
     Route::get('/photos', [PhotoController::class, 'index'])->name('photos');
     Route::post('/photos', [PhotoController::class, 'store'])->name('photos.store');
     Route::get('/photos/{photo}', [PhotoController::class, 'show'])->whereNumber('photo')->name('photos.show');

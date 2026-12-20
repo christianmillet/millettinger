@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EventStatus;
+use App\Enums\Screening;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,10 +55,10 @@ class Event extends Model
         return $this->hasMany(Rsvp::class);
     }
 
-    /** @return HasMany<Photo, $this> */
+    /** @return HasMany<Photo, $this> The album, without anything the image filter is holding back. */
     public function photos(): HasMany
     {
-        return $this->hasMany(Photo::class)->latest();
+        return $this->hasMany(Photo::class)->whereIn('screening', Screening::shown())->latest();
     }
 
     /** @return MorphMany<Comment, $this> */

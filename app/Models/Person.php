@@ -75,6 +75,18 @@ class Person extends Model
         return $this->belongsToMany(Photo::class);
     }
 
+    /** @return BelongsToMany<Moment, $this> The moments they are in, about them or with them there. */
+    public function moments(): BelongsToMany
+    {
+        return $this->belongsToMany(Moment::class)->withPivot('role');
+    }
+
+    /** Grown up enough to speak for a household: 18 or over, or no birthday on file. */
+    public function isAdult(): bool
+    {
+        return $this->birth_date === null || $this->birth_date->diffInYears(now()) >= 18;
+    }
+
     public function avatarUrl(): ?string
     {
         return $this->avatar_path ? route('people.avatar', $this) : null;

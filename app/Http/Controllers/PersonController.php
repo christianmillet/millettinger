@@ -13,6 +13,8 @@ use App\Support\Birthdays;
 use App\Support\Circles;
 use App\Support\Family;
 use App\Support\FamilyTree;
+use App\Support\PictureCheck;
+use App\Support\Timeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +49,7 @@ class PersonController extends Controller
     public function show(Request $request, Person $person): Response
     {
         $user = $request->user();
-        $person->load('household.members');
+        $person->load(['household.members', 'household.pets']);
         $isOwner = $user->person_id === $person->id;
         $canEditFamily = $this->canEditFamily($request, $person);
 
@@ -87,6 +89,14 @@ class PersonController extends Controller
 
         $household = $person->household;
 
+        // Their story: the moments they're in and the events they went to, newest first.
+        $story = Timeline::for(
+            $user,
+            fn ($q) => $q->whereHas('people', fn ($p) => $p->whereKey($person->id)),
+            fn ($q) => $q->whereHas('rsvps', fn ($r) => $r->where('person_id', $person->id)->where('status', RsvpStatus::Yes->value)),
+            200,
+        );
+
         return Inertia::render('People/Show', [
             'mine' => $isOwner ? $this->mine($request, $person) : null,
             'person' => [
@@ -103,6 +113,7 @@ class PersonController extends Controller
                 'email' => $person->email,
                 'phone' => $person->phone,
                 'place' => $household ? collect([$household->city, $household->state])->filter()->join(', ') : null,
+                'household_id' => $household?->id,
                 'household' => $household ? [
                     'name' => $household->name,
                     'members' => $household->members->reject(fn (Person $p) => $p->id === $person->id)
@@ -110,6 +121,9 @@ class PersonController extends Controller
                 ] : null,
             ],
             'family' => $family,
+            'story' => $story,
+            'pets' => $household ? $household->pets->map->chip()->values() : [],
+            'canAddPet' => $household && ($user->canHost() || ($user->person?->household_id === $household->id && $user->person->isAdult())),
             'tribes' => $person->tribes()->with('parent')->orderBy('name')->get()
                 ->map(fn ($t) => [...$t->chip(), 'parent' => $t->parent?->name]),
             'familyCount' => $relatives->pluck('relative_id')->unique()->count(),
@@ -223,6 +237,8 @@ class PersonController extends Controller
             'first_name.required' => 'A first name is needed.',
             'avatar.image' => 'The picture has to be an image.',
         ]);
+
+        PictureCheck::ensure($request->file('avatar'));
 
         // Only hosts and admins move people between households or mark them remembered.
         $except = $request->user()->canHost() ? ['avatar'] : ['avatar', 'household_id', 'deceased'];

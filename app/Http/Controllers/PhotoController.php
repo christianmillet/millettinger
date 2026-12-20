@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Audience;
+use App\Enums\MomentKind;
 use App\Models\Event;
+use App\Models\Moment;
 use App\Models\Person;
 use App\Models\Photo;
 use App\Services\PhotoStore;
@@ -109,17 +112,38 @@ class PhotoController extends Controller
             $this->authorize('view', Event::findOrFail($validated['event_id']));
         }
 
+        // A photo with no event is the smallest moment: it takes the default
+        // audience (the people in it and their households), never "everyone".
+        $moment = null;
+        if (! ($validated['event_id'] ?? null)) {
+            $moment = Moment::create([
+                'title' => str($validated['caption'] ?? '')->limit(120)->toString() ?: 'Photos from '.now()->format('F j'),
+                'kind' => MomentKind::Everyday,
+                'happened_on' => now()->toDateString(),
+                'audience' => Audience::People,
+                'posted_by' => $request->user()->id,
+            ]);
+            $moment->people()->syncWithPivotValues($validated['people'] ?? [], ['role' => 'about']);
+        }
+
+        $held = 0;
         foreach ($request->file('photos') as $file) {
             $photo = $store->store($file, $request->user(), [
                 'event_id' => $validated['event_id'] ?? null,
+                'moment_id' => $moment?->id,
                 'caption' => $validated['caption'] ?? null,
             ]);
             $photo->people()->syncWithPivotValues($validated['people'] ?? [], ['tagged_by' => $request->user()->id]);
+            $held += $photo->isShown() ? 0 : 1;
         }
 
         $count = count($request->file('photos'));
+        $line = $count === 1 ? 'Photo added.' : "{$count} photos added.";
+        if ($held) {
+            $line .= $held === 1 ? ' One is being held for a host to check before anyone sees it.' : " {$held} are being held for a host to check before anyone sees them.";
+        }
 
-        return back()->with('status', $count === 1 ? 'Photo added.' : "{$count} photos added.");
+        return back()->with('status', $line);
     }
 
     public function update(Request $request, Photo $photo): RedirectResponse

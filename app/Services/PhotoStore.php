@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\Screening;
 use App\Models\Photo;
 use App\Models\User;
+use App\Services\PhotoFilter\PhotoFilter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,10 +16,13 @@ use Intervention\Image\ImageManager;
  * Stores an upload privately with a thumbnail beside it, the way
  * TrojanConnect's PhotoUploadService does (there the sizes are made by a
  * queued job; here one thumbnail is made on upload, which is plenty for a
- * family's albums).
+ * family's albums). Every upload goes through the image filter first; a
+ * flagged one is kept but held, and never shown until a host releases it.
  */
 class PhotoStore
 {
+    public function __construct(private readonly PhotoFilter $filter) {}
+
     public const DISK = 'local';
 
     private const THUMB_EDGE = 640;
@@ -34,6 +39,12 @@ class PhotoStore
         $disk = Storage::disk(self::DISK);
         $disk->putFileAs(dirname($path), $file, basename($path));
         $mime = (string) $file->getMimeType();
+        $verdict = $this->filter->check($disk->path($path), $mime);
+        $attributes = [
+            ...$attributes,
+            'screening' => $verdict->held ? Screening::Held : Screening::Clear,
+            'screening_note' => $verdict->note,
+        ];
 
         // A clip is kept as it came; the page plays it in a video tag.
         if (str_starts_with($mime, 'video/')) {
