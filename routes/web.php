@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AddPersonController;
+use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\Auth\SignInController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EventController;
@@ -38,6 +39,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{event}/cover', [EventController::class, 'cover'])->name('events.cover');
     Route::post('/events/{event}/invitations', [InvitationController::class, 'send'])->name('events.invitations');
     Route::put('/events/{event}/rsvp', [RsvpController::class, 'update'])->name('events.rsvp');
+
+    // The event album: cover, chapters, hearts, slideshow
+    Route::get('/events/{event}/album', [AlbumController::class, 'show'])->name('events.album');
+    Route::get('/events/{event}/slideshow', [AlbumController::class, 'slideshow'])->name('events.slideshow');
+    Route::post('/events/{event}/album/cover', [AlbumController::class, 'cover'])->name('events.album.cover');
+    Route::post('/events/{event}/chapters', [AlbumController::class, 'storeChapter'])->name('chapters.store');
+    Route::patch('/events/{event}/chapters/{chapter}', [AlbumController::class, 'updateChapter'])->name('chapters.update');
+    Route::post('/events/{event}/chapters/{chapter}/move', [AlbumController::class, 'moveChapter'])->name('chapters.move');
+    Route::delete('/events/{event}/chapters/{chapter}', [AlbumController::class, 'destroyChapter'])->name('chapters.destroy');
 
     // Family & people
     Route::get('/family', [FamilyController::class, 'index'])->name('family');
@@ -91,6 +101,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/photos/{photo}', [PhotoController::class, 'show'])->whereNumber('photo')->name('photos.show');
     Route::patch('/photos/{photo}', [PhotoController::class, 'update'])->name('photos.update');
     Route::delete('/photos/{photo}', [PhotoController::class, 'destroy'])->name('photos.destroy');
+    Route::get('/photos/{photo}/details', [PhotoController::class, 'details'])->name('photos.details');
+    Route::post('/photos/{photo}/heart', [PhotoController::class, 'heart'])->name('photos.heart');
+    Route::post('/photos/{photo}/hide', [PhotoController::class, 'hide'])->name('photos.hide');
+    Route::delete('/photos/{photo}/hide', [PhotoController::class, 'unhide'])->name('photos.unhide');
     Route::get('/photos/{photo}/file/{variant?}', [PhotoController::class, 'file'])->whereIn('variant', ['thumb'])->name('photos.file');
 
     // Comments

@@ -47,7 +47,7 @@ class Timeline
                 'date' => $e->starts_at->toDateString(),
                 'when' => $e->starts_at->format('F j, Y'),
                 'place' => $e->location,
-                'cover' => $e->cover_path ? route('events.cover', $e) : null,
+                'cover' => $e->coverUrl(),
                 'covers' => $e->photos->map(fn ($p) => route('photos.file', [$p, 'thumb']))->values(),
                 'count' => $e->photos_count,
             ]);

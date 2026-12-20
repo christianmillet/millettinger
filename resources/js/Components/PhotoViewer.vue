@@ -25,7 +25,7 @@ const step = (delta) => {
             <figcaption class="flex w-full flex-wrap items-center justify-between gap-3 text-sm text-white/85">
                 <span>
                     {{ current.caption }}
-                    <Link v-if="current.event" :href="route('photos', { album: current.event.id })" class="ml-2 text-white/60 hover:text-white">{{ current.event.title }}</Link>
+                    <Link v-if="current.event" :href="route('events.album', { event: current.event.id, photo: current.id })" class="ml-2 text-white/60 hover:text-white">{{ current.event.title }}</Link>
                 </span>
                 <span class="flex items-center gap-4">
                     <button v-if="photos.length > 1" type="button" class="cursor-pointer hover:text-white" @click="step(-1)">← Prev</button>
