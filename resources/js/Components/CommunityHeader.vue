@@ -5,7 +5,7 @@ import Dropdown from '@/Components/Dropdown.vue'
 import DropdownLink from '@/Components/DropdownLink.vue'
 
 // TrojanConnect's community header, for the family: the mark, the sections
-// in a row (Calendar · Family · Tribes · Photos), My page in plain sight, and the
+// in a row (Calendar · Family · Tribes · Memories), My page in plain sight, and the
 // account menu. On a phone the sections fold under a menu button.
 const page = usePage()
 const user = computed(() => page.props.auth.user)
@@ -16,7 +16,7 @@ const sections = computed(() => [
     { name: 'Calendar', href: route('calendar'), active: starts('/calendar', '/events') },
     { name: 'Family', href: route('family'), active: starts('/family') || (starts('/people') && !onMyPage.value) },
     { name: 'Tribes', href: route('tribes'), active: starts('/tribes') },
-    { name: 'Photos', href: route('photos'), active: starts('/photos') },
+    { name: 'Memories', href: route('memories'), active: starts('/memories', '/photos', '/pets') },
 ])
 const myPage = computed(() => (user.value?.person_id ? route('people.show', user.value.person_id) : null))
 const onMyPage = computed(() => !!user.value?.person_id && starts(`/people/${user.value.person_id}`))
@@ -43,6 +43,9 @@ const stackedClass = (active) => [
                 <Link v-if="user.can_host" :href="route('events.create')"
                       class="hidden rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 md:inline">New event</Link>
 
+                <Link v-if="user.to_review" :href="route('review')" title="Photos the image filter is holding for a host"
+                      class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-200">{{ user.to_review }} to review</Link>
+
                 <span class="hidden h-4 w-px bg-gray-200 md:block" aria-hidden="true" />
 
                 <Dropdown align="right" width="48">
@@ -59,6 +62,7 @@ const stackedClass = (active) => [
                         <DropdownLink v-if="user.person_id" :href="route('people.tree', user.person_id)">My family tree</DropdownLink>
                         <DropdownLink v-if="user.can_host" :href="route('events.create')">New event</DropdownLink>
                         <DropdownLink v-if="user.can_host" :href="route('people.add')">Add people</DropdownLink>
+                        <DropdownLink v-if="user.can_host" :href="route('review')">Photos to review<template v-if="user.to_review"> ({{ user.to_review }})</template></DropdownLink>
                         <div class="border-t border-gray-100" />
                         <button type="button" class="block w-full cursor-pointer px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-100"
                                 @click="router.post(route('logout'))">Sign out</button>

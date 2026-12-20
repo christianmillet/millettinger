@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Screening;
 use Database\Factories\PhotoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,10 +13,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
- * A photo or short video clip in an event's album, or (with no event) a family photo on
- * someone's page. Stored privately and served through the app.
+ * A photo or short video clip in an event's album, in a moment, or both.
+ * Stored privately and served through the app, and only once the image
+ * filter has cleared it (or a host has released it).
  */
-#[Fillable(['event_id', 'uploaded_by', 'kind', 'mime', 'disk', 'path', 'thumb_path', 'width', 'height', 'caption', 'taken_on'])]
+#[Fillable([
+    'event_id', 'moment_id', 'uploaded_by', 'kind', 'mime', 'disk', 'path', 'thumb_path', 'width', 'height', 'caption', 'taken_on',
+    'screening', 'screening_note', 'reviewed_by', 'reviewed_at',
+])]
 class Photo extends Model
 {
     /** @use HasFactory<PhotoFactory> */
@@ -26,13 +31,24 @@ class Photo extends Model
      */
     protected function casts(): array
     {
-        return ['taken_on' => 'date'];
+        return ['taken_on' => 'date', 'reviewed_at' => 'datetime', 'screening' => Screening::class];
     }
 
     /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    /** @return BelongsTo<Moment, $this> */
+    public function moment(): BelongsTo
+    {
+        return $this->belongsTo(Moment::class);
+    }
+
+    public function isShown(): bool
+    {
+        return $this->screening !== Screening::Held;
     }
 
     /** @return BelongsTo<User, $this> */
@@ -54,16 +70,21 @@ class Photo extends Model
     }
 
     /**
-     * An event's photos are seen by everyone who can see the event; family
-     * photos (no event) by everyone signed in.
+     * Held photos are seen by no one. An event's photos are seen by everyone
+     * who can see the event, a moment's by the moment's audience. A photo
+     * with neither (from before Memories) by everyone signed in.
      *
      * @param  Builder<Photo>  $query
      * @return Builder<Photo>
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        return $query->where(fn (Builder $q) => $q->whereNull('event_id')
-            ->orWhereIn('event_id', Event::query()->visibleTo($user)->select('id')));
+        return $query->whereIn('screening', Screening::shown())
+            ->where(fn (Builder $q) => $q
+                ->where(fn (Builder $loose) => $loose->whereNull('event_id')->whereNull('moment_id'))
+                ->orWhereIn('event_id', Event::query()->visibleTo($user)->select('id'))
+                ->orWhere(fn (Builder $m) => $m->whereNull('event_id')
+                    ->whereIn('moment_id', Moment::query()->visibleTo($user)->select('id'))));
     }
 
     /**
@@ -82,6 +103,7 @@ class Photo extends Model
             'h' => $this->height,
             'caption' => $this->caption,
             'event' => $this->event ? ['id' => $this->event->id, 'title' => $this->event->title] : null,
+            'moment_id' => $this->moment_id,
         ];
     }
 }

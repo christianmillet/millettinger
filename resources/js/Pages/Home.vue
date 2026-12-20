@@ -6,6 +6,7 @@ import Band from '@/Components/Band.vue'
 import ChapterHead from '@/Components/ChapterHead.vue'
 import Avatar from '@/Components/Avatar.vue'
 import EventTile from '@/Components/EventTile.vue'
+import MomentCard from '@/Components/MomentCard.vue'
 import PhotoMosaic from '@/Components/PhotoMosaic.vue'
 import PhotoViewer from '@/Components/PhotoViewer.vue'
 import { when, shortDate } from '@/format.js'
@@ -20,6 +21,7 @@ const props = defineProps({
     live: { type: Array, default: () => [] },
     featured: { type: [Object, null], default: null },
     upcoming: { type: Array, default: () => [] },
+    thisWeek: { type: Array, default: () => [] },
     photos: { type: Array, default: () => [] },
     people: { type: Array, default: () => [] },
     peopleCount: { type: Number, default: 0 },
@@ -88,6 +90,20 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                 </Link>
             </div>
         </section>
+
+        <!-- This week in the family: the small things that used to get lost in group texts. -->
+        <Band tone="sand" title="This week in the family">
+            <ChapterHead title="This week in the family" :count="thisWeek.length"
+                         :line="thisWeek.length ? 'The newest moments from the people around you.' : 'Nothing posted this week yet. A new puppy, a play, a good dinner: add it.'"
+                         :href="route('memories')" cta="All memories →">
+                <template #aside>
+                    <Link :href="route('memories.create')" class="rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800">Add a moment</Link>
+                </template>
+            </ChapterHead>
+            <div v-if="thisWeek.length" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <MomentCard v-for="m in thisWeek" :key="m.id" :item="m" />
+            </div>
+        </Band>
 
         <!-- Coming up -->
         <Band v-if="upcoming.length" tone="white" title="Coming up">

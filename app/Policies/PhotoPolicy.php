@@ -7,22 +7,40 @@ use App\Models\User;
 
 class PhotoPolicy
 {
-    /** An album photo follows its event; a family photo is for everyone signed in. */
+    /**
+     * A held photo is seen only by hosts, to review it. Otherwise an album
+     * photo follows its event, a moment's photo its moment, and a loose
+     * photo from before Memories is for everyone signed in.
+     */
     public function view(User $user, Photo $photo): bool
     {
-        return $photo->event === null || $user->can('view', $photo->event);
+        if (! $photo->isShown()) {
+            return $this->review($user);
+        }
+        if ($photo->event) {
+            return $user->can('view', $photo->event);
+        }
+
+        return $photo->moment === null || $user->can('view', $photo->moment);
     }
 
-    /** The uploader, the event's host, or an admin. */
+    /** The uploader, the event's host, the moment's poster, or an admin. */
     public function update(User $user, Photo $photo): bool
     {
         return $user->isAdmin()
             || $photo->uploaded_by === $user->id
-            || ($photo->event && $photo->event->host_id === $user->id);
+            || ($photo->event && $photo->event->host_id === $user->id)
+            || ($photo->moment && $photo->moment->posted_by === $user->id);
     }
 
     public function delete(User $user, Photo $photo): bool
     {
-        return $this->update($user, $photo);
+        return $this->update($user, $photo) || (! $photo->isShown() && $this->review($user));
+    }
+
+    /** Hosts and admins look at what the image filter held back, and release what it got wrong. */
+    public function review(User $user): bool
+    {
+        return $user->canHost();
     }
 }

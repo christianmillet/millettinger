@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Event;
+use App\Models\Moment;
 use App\Models\Person;
+use App\Models\Pet;
 use App\Models\Photo;
 use App\Models\Tribe;
 use App\Models\User;
@@ -21,6 +23,8 @@ it('opens every section', function (string $email) {
     $event = Event::first();
     $tribe = Tribe::whereNull('parent_id')->first();
     $photo = Photo::factory()->create(['event_id' => null, 'uploaded_by' => $user->id]);
+    $moment = Moment::where('audience', 'everyone')->first();
+    $pet = Pet::first();
 
     $pages = [
         [route('home'), 'Home'],
@@ -34,6 +38,12 @@ it('opens every section', function (string $email) {
         [route('photos'), 'Photos/Index'],
         [route('photos', ['show' => 'family']), 'Photos/Index'],
         [route('photos.show', $photo), 'Photos/Show'],
+        [route('memories'), 'Memories/Index'],
+        [route('memories', ['show' => 'milestones']), 'Memories/Index'],
+        [route('memories.create'), 'Memories/Create'],
+        [route('memories.show', $moment), 'Memories/Show'],
+        [route('pets.show', $pet), 'Pets/Show'],
+        ...($user->canHost() ? [[route('review'), 'Memories/Review'], [route('memories.edit', $moment), 'Memories/Create']] : []),
         [route('people.show', $user->person_id), 'People/Show'],
         [route('people.tree', $user->person_id), 'People/Tree'],
         [route('people.edit', $user->person_id), 'People/Edit'],

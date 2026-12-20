@@ -4,10 +4,17 @@ namespace App\Providers;
 
 use App\Models\Event;
 use App\Models\Household;
+use App\Models\Moment;
 use App\Models\Person;
+use App\Models\Pet;
 use App\Models\Photo;
+use App\Models\Place;
 use App\Models\Tribe;
 use App\Models\User;
+use App\Services\PhotoFilter\HoldForReview;
+use App\Services\PhotoFilter\NoFilter;
+use App\Services\PhotoFilter\PhotoFilter;
+use App\Services\PhotoFilter\Sightengine;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,7 +22,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(PhotoFilter::class, fn () => match (config('services.photo_filter.driver')) {
+            'sightengine' => new Sightengine(
+                (string) config('services.sightengine.user'),
+                (string) config('services.sightengine.secret'),
+                (float) config('services.photo_filter.threshold', 0.5),
+            ),
+            'off' => new NoFilter,
+            default => new HoldForReview,
+        });
     }
 
     public function boot(): void
@@ -27,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'event' => Event::class,
             'photo' => Photo::class,
+            'moment' => Moment::class,
+            'pet' => Pet::class,
+            'place' => Place::class,
         ]);
     }
 }

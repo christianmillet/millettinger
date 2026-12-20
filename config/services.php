@@ -42,4 +42,17 @@ return [
         ],
     ],
 
+    // Every photo and clip is checked before anyone else sees it. "hold" (the
+    // default) sends every upload to a host until a filter is connected;
+    // "sightengine" checks automatically; "off" is for a local copy only.
+    'photo_filter' => [
+        'driver' => env('PHOTO_FILTER', 'hold'),
+        'threshold' => (float) env('PHOTO_FILTER_THRESHOLD', 0.5),
+    ],
+
+    'sightengine' => [
+        'user' => env('SIGHTENGINE_USER'),
+        'secret' => env('SIGHTENGINE_SECRET'),
+    ],
+
 ];

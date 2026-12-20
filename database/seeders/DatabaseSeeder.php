@@ -2,13 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Audience;
 use App\Enums\EventStatus;
+use App\Enums\MomentKind;
 use App\Enums\Role;
 use App\Models\Event;
 use App\Models\Household;
+use App\Models\Moment;
 use App\Models\Person;
+use App\Models\Pet;
+use App\Models\Place;
 use App\Models\Tribe;
 use App\Models\User;
+use App\Services\PhotoFilter\NoFilter;
+use App\Services\PhotoFilter\PhotoFilter;
 use App\Services\PhotoStore;
 use App\Support\Family;
 use App\Support\GuestList;
@@ -101,26 +108,66 @@ class DatabaseSeeder extends Seeder
         GuestList::set($reunion, ['tribes' => [$smithTribe->id, $friends->id]]);
         $reunion->rsvps()->update(['status' => 'yes', 'responded_at' => now()->subMonths(6)]);
 
+        // Made-up pictures need no image filter.
+        app()->instance(PhotoFilter::class, new NoFilter);
+        $store = app(PhotoStore::class);
+        $picture = function (string $name, array $rgb, bool $tall = false) {
+            $file = UploadedFile::fake()->image($name, $tall ? 1200 : 1600, $tall ? 1600 : 1000);
+            $img = imagecreatefromjpeg($file->getPathname());
+            [$r, $g, $b] = $rgb;
+            $w = imagesx($img);
+            $h = imagesy($img);
+            for ($y = 0; $y < $h; $y += 4) {
+                $t = $y / $h;
+                imagefilledrectangle($img, 0, $y, $w, $y + 3, imagecolorallocate($img, (int) ($r * (1 - $t * .5)), (int) ($g * (1 - $t * .5)), (int) ($b * (1 - $t * .5))));
+            }
+            imagejpeg($img, $file->getPathname(), 85);
+
+            return $file;
+        };
+
         if (function_exists('imagecreatetruecolor')) {
-            $store = app(PhotoStore::class);
             $captions = ['The whole crew on the dock', 'Grandpa at the grill', 'Cannonball contest', 'Sunset from the porch',
                 'Cousins on the swing', 'Cake time', 'Fireflies', 'Last swim of the day'];
             $palette = [[38, 84, 124], [239, 71, 111], [255, 209, 102], [6, 214, 160], [17, 138, 178], [7, 59, 76], [242, 132, 130], [132, 165, 157]];
             foreach ($captions as $i => $caption) {
-                $file = UploadedFile::fake()->image("lake-{$i}.jpg", $i % 3 === 0 ? 1200 : 1600, $i % 3 === 0 ? 1600 : 1000);
-                $img = imagecreatefromjpeg($file->getPathname());
-                [$r, $g, $b] = $palette[$i];
-                $w = imagesx($img);
-                $h = imagesy($img);
-                for ($y = 0; $y < $h; $y += 4) {
-                    $t = $y / $h;
-                    imagefilledrectangle($img, 0, $y, $w, $y + 3, imagecolorallocate($img, (int) ($r * (1 - $t * .5)), (int) ($g * (1 - $t * .5)), (int) ($b * (1 - $t * .5))));
-                }
-                imagejpeg($img, $file->getPathname(), 85);
-                $photo = $store->store($file, $admin, ['event_id' => $reunion->id, 'caption' => $caption]);
+                $photo = $store->store($picture("lake-{$i}.jpg", $palette[$i], $i % 3 === 0), $admin, ['event_id' => $reunion->id, 'caption' => $caption]);
                 $photo->people()->attach([$i % 2 ? $kid1->id : $grandpa->id => ['tagged_by' => $admin->id]]);
             }
         }
+
+        // Memories: a week of small things, and one from long ago.
+        $biscuit = Pet::create(['household_id' => $smiths->id, 'name' => 'Biscuit', 'species' => 'dog', 'breed' => 'Golden retriever',
+            'joined_on' => now()->subDays(4)->toDateString(), 'bio' => 'Eats socks. Loved by all.']);
+        $host = User::where('email', 'host@example.test')->sole();
+        $moment = function (User $by, array $attrs, array $about = [], array $there = [], array $pets = [], array $tribes = [], array $colors = []) use ($store, $picture) {
+            $m = Moment::create([...$attrs, 'posted_by' => $by->id]);
+            $m->people()->attach(collect($about)->mapWithKeys(fn ($p) => [$p->id => ['role' => 'about']])
+                ->union(collect($there)->mapWithKeys(fn ($p) => [$p->id => ['role' => 'there']]))->all());
+            $m->pets()->attach(collect($pets)->pluck('id'));
+            $m->tribes()->attach(collect($tribes)->pluck('id'));
+            if (function_exists('imagecreatetruecolor')) {
+                foreach ($colors as $i => $rgb) {
+                    $store->store($picture("m{$m->id}-{$i}.jpg", $rgb, $i === 0), $by, ['moment_id' => $m->id, 'event_id' => $m->event_id]);
+                }
+            }
+
+            return $m;
+        };
+
+        $moment($admin, ['title' => 'Biscuit comes home', 'kind' => MomentKind::NewPet, 'happened_on' => now()->subDays(4)->toDateString(),
+            'story' => 'Eight weeks old and already in charge.', 'audience' => Audience::Tribes, 'owner_type' => 'household', 'owner_id' => $smiths->id],
+            [$dad, $mom, $kid1, $kid2], [], [$biscuit], [$smithTribe], [[255, 209, 102], [242, 132, 130]]);
+        $moment($admin, ['title' => 'Anne in “Our Town”', 'kind' => MomentKind::Performance, 'happened_on' => now()->subDays(1)->toDateString(),
+            'story' => 'Opening night. Half the family in row F.', 'audience' => Audience::Tribes,
+            'place_id' => Place::create(['name' => 'Zach Theatre'])->id],
+            [$mom], [$dad, $kid1, $kid2, $grandma], [], [$smithTribe], [[7, 59, 76], [239, 71, 111], [38, 84, 124]]);
+        $moment($host, ['title' => 'Max is engaged!', 'kind' => MomentKind::Engagement, 'happened_on' => now()->subDays(2)->toDateString(),
+            'story' => 'She said yes on the trail at Red Rocks.', 'audience' => Audience::Everyone, 'owner_type' => 'household', 'owner_id' => $jones->id],
+            [$cousin], [], [], [], [[6, 214, 160]]);
+        $moment($admin, ['title' => 'The house on Elm Street', 'kind' => MomentKind::Everyday, 'happened_on' => '1975-06-01', 'date_precision' => 'about',
+            'story' => 'Where Tom and Jane grew up.', 'audience' => Audience::Tribes],
+            [$grandpa, $grandma, $dad, $aunt], [], [], [$smithTribe], [[132, 165, 157]]);
 
         $reunion->comments()->create(['user_id' => $admin->id, 'body' => 'Best one yet. Same time next year?']);
         $reunion->comments()->create(['user_id' => User::where('email', 'member@example.test')->value('id'), 'body' => 'Sam still owes me a rematch on the cannonballs.']);

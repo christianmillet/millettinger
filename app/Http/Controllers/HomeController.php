@@ -12,6 +12,7 @@ use App\Models\Tribe;
 use App\Support\Birthdays;
 use App\Support\Circles;
 use App\Support\Family;
+use App\Support\Timeline;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,6 +37,9 @@ class HomeController extends Controller
         $live = $soon->filter(fn (Event $e) => $e->phase() === 'during')->values();
         $upcoming = $soon->filter(fn (Event $e) => $e->phase() === 'before')->take(6)->values();
         $featured = $upcoming->first();
+
+        // This week in the family: the newest moments this viewer may see.
+        $thisWeek = Timeline::for($user, fn ($q) => $q->where('created_at', '>=', now()->subDays(7)), false, 8);
 
         $photos = Photo::query()->visibleTo($user)->with('event')->latest()->limit(18)->get();
 
@@ -65,6 +69,7 @@ class HomeController extends Controller
             'featured' => $featured ? [...$featured->card(), 'description' => str($featured->description)->limit(220)->toString(),
                 'going' => $featured->rsvps()->where('status', 'yes')->count()] : null,
             'upcoming' => $upcoming->skip(1)->values()->map->card(),
+            'thisWeek' => $thisWeek,
             'photos' => $photos->map(fn (Photo $p) => $p->card()),
             'people' => $people->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'avatar' => $p->avatarUrl()]),
             'peopleCount' => (clone $peopleQuery)->count(),

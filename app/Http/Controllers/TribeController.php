@@ -7,6 +7,7 @@ use App\Models\Person;
 use App\Models\Photo;
 use App\Models\Tribe;
 use App\Support\Birthdays;
+use App\Support\PictureCheck;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -134,6 +135,7 @@ class TribeController extends Controller
             'cover' => ['nullable', 'image', 'max:15360'],
         ], ['parent_id.not_in' => 'A tribe can’t sit inside itself or one of its own sub-tribes.']);
 
+        PictureCheck::ensure($request->file('cover'), 'cover');
         $tribe->update(collect($data)->except('cover')->all());
 
         if ($request->hasFile('cover')) {
