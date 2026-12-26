@@ -19,6 +19,13 @@ Sign in by email link. With `MAIL_MAILER=log` the link lands in
 `storage/logs/laravel.log`. Seeded logins: `admin@example.test`,
 `host@example.test`, `member@example.test`.
 
+## Bringing in a past event
+
+`php artisan event:import <folder>` adds an event from `event.json` (title,
+`starts_at`, location, address, description, and optionally a `cover` file name
+and `chapters` with a `from` time) and its album from `photos/`. Safe to run
+again. Keep the folder out of this repository.
+
 ## Production
 
 See [docs/PRODUCTION.md](docs/PRODUCTION.md): setup on the M4, `family:admin` for the first login, and `./deploy.sh` for updates.
