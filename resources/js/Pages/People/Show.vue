@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Link, router, useForm } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
+import AlsoFamily from '@/Components/AlsoFamily.vue'
 import Avatar from '@/Components/Avatar.vue'
 import Band from '@/Components/Band.vue'
 import ChapterHead from '@/Components/ChapterHead.vue'
@@ -18,6 +19,7 @@ const props = defineProps({
     mine: { type: [Object, null], default: null },
     person: { type: Object, required: true },
     family: { type: Array, default: () => [] },
+    hints: { type: Array, default: () => [] },
     story: { type: Array, default: () => [] },
     pets: { type: Array, default: () => [] },
     canAddPet: { type: Boolean, default: false },
@@ -39,10 +41,13 @@ const showUpload = ref(false)
 const showFamilyAdd = ref(false)
 const newPerson = ref(false)
 
-const form = useForm({ relative_id: '', new_first_name: '', new_last_name: '', relation: 'parent' })
+const form = useForm({ relative_id: '', new_first_name: '', new_last_name: '', relation: 'parent', also: [] })
+const hintsUrl = computed(() => (!newPerson.value && form.relative_id ? route('people.hints', { person: props.person.id, relative_id: form.relative_id, relation: form.relation }) : null))
 const addFamily = () => form
     .transform((d) => (newPerson.value ? { ...d, relative_id: null } : { ...d, new_first_name: null, new_last_name: null }))
     .post(route('people.relatives.store', props.person.id), { preserveScroll: true, onSuccess: () => { form.reset(); showFamilyAdd.value = false } })
+const acceptHint = (h) => router.post(route('people.relatives.store', props.person.id), { relative_id: h.id, relation: h.relation }, { preserveScroll: true })
+const dismissHint = (h) => router.delete(route('people.hints.dismiss', props.person.id), { data: { relative_id: h.id, relation: h.relation }, preserveScroll: true })
 const removeFamily = (p, relation) => router.delete(route('people.relatives.destroy', props.person.id), { data: { relative_id: p.id, relation }, preserveScroll: true })
 
 const subline = computed(() => [
@@ -195,8 +200,26 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                 <button type="button" class="cursor-pointer pb-2 text-xs text-sage-900 hover:underline" @click="newPerson = !newPerson">
                     {{ newPerson ? 'Pick someone already here' : 'Someone not on the site yet?' }}
                 </button>
+                <AlsoFamily v-model="form.also" :url="hintsUrl" :who="isOwner ? 'You' : first" class="w-full" />
                 <p v-for="(e, k) in form.errors" :key="k" class="w-full text-sm text-red-700">{{ e }}</p>
             </form>
+
+            <!-- Links the tree points to but nobody has recorded; only people who can edit see them. -->
+            <section v-if="hints.length" class="mt-5 rounded-xl border border-gold-200 bg-gold-50 p-4">
+                <h3 class="text-sm font-semibold text-gold-950">Is this family too?</h3>
+                <ul class="mt-2 divide-y divide-gold-200">
+                    <li v-for="h in hints" :key="h.id" class="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 text-sm">
+                        <Avatar :name="h.name" :src="h.avatar" size="h-9 w-9 text-xs" />
+                        <p class="min-w-0 flex-1 basis-48">
+                            <Link :href="route('people.show', h.id)" class="font-semibold text-gray-900 hover:underline">{{ h.name }}</Link>
+                            as {{ isOwner ? 'your' : `${first}’s` }} {{ h.role }}
+                            <span class="block text-xs text-gray-600">{{ h.because }}{{ h.born ? ` · born ${h.born}` : '' }}</span>
+                        </p>
+                        <button type="button" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700" @click="acceptHint(h)">Add</button>
+                        <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50" @click="dismissHint(h)">Not right</button>
+                    </li>
+                </ul>
+            </section>
 
             <div v-if="family.length" class="mt-6 space-y-5">
                 <div v-for="group in family" :key="group.relation">

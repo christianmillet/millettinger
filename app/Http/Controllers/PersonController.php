@@ -12,9 +12,11 @@ use App\Models\Relationship;
 use App\Support\Birthdays;
 use App\Support\Circles;
 use App\Support\Family;
+use App\Support\FamilyHints;
 use App\Support\FamilyTree;
 use App\Support\PictureCheck;
 use App\Support\Timeline;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -121,6 +123,7 @@ class PersonController extends Controller
                 ] : null,
             ],
             'family' => $family,
+            'hints' => $canEditFamily ? FamilyHints::for($person) : [],
             'story' => $story,
             'pets' => $household ? $household->pets->map->chip()->values() : [],
             'canAddPet' => $household && ($user->canHost() || ($user->person?->household_id === $household->id && $user->person->isAdult())),
@@ -282,6 +285,9 @@ class PersonController extends Controller
             'new_first_name' => ['nullable', 'required_without:relative_id', 'string', 'max:80'],
             'new_last_name' => ['nullable', 'string', 'max:80'],
             'relation' => ['required', Rule::in(Family::RELATIONS)],
+            'also' => ['array'],
+            'also.*.relative_id' => ['required', 'integer'],
+            'also.*.relation' => ['required', Rule::in(Family::RELATIONS)],
         ], [
             'relation.in' => 'Choose how they are related.',
             'relative_id.required_without' => 'Pick someone, or type the name of someone new.',
@@ -295,7 +301,9 @@ class PersonController extends Controller
             'created_by' => $request->user()->id,
         ])->id;
 
+        $offers = FamilyHints::through($person, (int) $relativeId, $validated['relation']);
         Family::link($person->id, (int) $relativeId, $validated['relation'], $request->user()->id);
+        FamilyHints::accept($person, $offers, $validated['also'] ?? [], $request->user()->id);
 
         return back()->with('status', 'Family link added.');
     }
@@ -312,6 +320,33 @@ class PersonController extends Controller
         Family::unlink($person->id, (int) $validated['relative_id'], $validated['relation']);
 
         return back()->with('status', 'Family link removed.');
+    }
+
+    /** Who else becomes likely family if "{relative} is {person}'s {relation}" is added. */
+    public function hints(Request $request, Person $person): JsonResponse
+    {
+        abort_unless($this->canEditFamily($request, $person), 403);
+
+        $data = $request->validate([
+            'relative_id' => ['required', 'integer', 'exists:people,id', Rule::notIn([$person->id])],
+            'relation' => ['required', Rule::in(Family::RELATIONS)],
+        ]);
+
+        return response()->json(FamilyHints::through($person, (int) $data['relative_id'], $data['relation']));
+    }
+
+    public function dismissHint(Request $request, Person $person): RedirectResponse
+    {
+        abort_unless($this->canEditFamily($request, $person), 403);
+
+        $data = $request->validate([
+            'relative_id' => ['required', 'integer', 'exists:people,id'],
+            'relation' => ['required', Rule::in(Family::RELATIONS)],
+        ]);
+
+        FamilyHints::dismiss($person->id, (int) $data['relative_id'], $data['relation'], $request->user()->id);
+
+        return back()->with('status', 'Okay, that won’t be suggested again.');
     }
 
     /** People keep their own family and their household's; hosts and admins keep anyone's. */

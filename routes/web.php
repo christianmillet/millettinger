@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/me', [PersonController::class, 'me'])->name('me');
     Route::get('/people/add', [AddPersonController::class, 'create'])->name('people.add');
     Route::post('/people/add', [AddPersonController::class, 'store'])->name('people.add.store');
+    Route::get('/people/add/hints', [AddPersonController::class, 'hints'])->name('people.add.hints');
     Route::get('/people/{person}', [PersonController::class, 'show'])->name('people.show');
     Route::get('/people/{person}/tree', [PersonController::class, 'tree'])->name('people.tree');
     Route::get('/people/{person}/edit', [PersonController::class, 'edit'])->name('people.edit');
@@ -65,6 +66,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/people/{person}/avatar', [PersonController::class, 'avatar'])->name('people.avatar');
     Route::post('/people/{person}/relatives', [PersonController::class, 'link'])->name('people.relatives.store');
     Route::delete('/people/{person}/relatives', [PersonController::class, 'unlink'])->name('people.relatives.destroy');
+    Route::get('/people/{person}/hints', [PersonController::class, 'hints'])->name('people.hints');
+    Route::delete('/people/{person}/hints', [PersonController::class, 'dismissHint'])->name('people.hints.dismiss');
 
     // Tribes
     Route::get('/tribes', [TribeController::class, 'index'])->name('tribes');

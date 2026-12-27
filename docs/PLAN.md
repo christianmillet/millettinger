@@ -49,6 +49,7 @@ Hosting: alongside TrojanConnect on the M4 server (Apache vhost + the same
 - `users` — an optional login on a person (`person_id`), with a `role`: `admin` · `host` · `member`.
 - `households` — a family unit at one address; the RSVP unit.
 - `relationships` — `(person_id, relative_id, relation)` written in both directions (ported from TrojanConnect's `Family::link`). Relations: spouse, parent, child, sibling, grandparent, grandchild, cousin, aunt_uncle, niece_nephew.
+- `dismissed_family_hints` — links `FamilyHints` suggested (a brother's father is probably yours) that someone said aren't right, so they aren't suggested again. Hints are offers; nothing is linked until a person accepts.
 - `tribes` (`parent_id`, slug, cover) + `person_tribe` (`is_steward`) + `tribe_links` (related tribes, both directions).
 - `photos` (photo or video, optional event, thumb) + `person_photo` tags · `comments` (on events and photos).
 - `events` — title, description, start/end, all-day, location, cover image, RSVP deadline, status (draft/published/cancelled), host.
