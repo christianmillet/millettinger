@@ -23,7 +23,7 @@ const field = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
 
 <template>
     <AppLayout :title="p ? `Edit ${p.name}` : 'Add a pet'">
-        <p class="text-sm"><Link v-if="p" :href="route('pets.show', p.id)" class="text-blue-900 hover:text-blue-700">{{ p.name }}</Link><span v-else class="text-gray-500">{{ household.name }}</span> › {{ p ? 'edit' : 'add a pet' }}</p>
+        <p class="text-sm"><Link v-if="p" :href="route('pets.show', p.id)" class="text-sage-900 hover:text-sage-700">{{ p.name }}</Link><span v-else class="text-gray-500">{{ household.name }}</span> › {{ p ? 'edit' : 'add a pet' }}</p>
         <h1 class="text-3xl font-bold tracking-tight text-gray-900">{{ p ? `Edit ${p.name}’s page` : `A new pet for ${household.name}` }}</h1>
         <p class="mt-1 text-gray-500">Pets get their own page and story. They stay off the family tree.</p>
 
@@ -60,7 +60,7 @@ const field = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
                 </label>
                 <p v-if="form.errors.avatar" class="text-xs text-red-600">{{ form.errors.avatar }}</p>
                 <div class="flex justify-end">
-                    <button type="submit" :disabled="form.processing" class="cursor-pointer rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">{{ p ? 'Save' : 'Add' }}</button>
+                    <button type="submit" :disabled="form.processing" class="cursor-pointer rounded-lg bg-clay-600 px-4 py-2 text-sm font-semibold text-white hover:bg-clay-700 disabled:opacity-50">{{ p ? 'Save' : 'Add' }}</button>
                 </div>
             </form>
         </Card>

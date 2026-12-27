@@ -66,9 +66,9 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
 <template>
     <AppLayout :title="event.title" :framed="false">
         <!-- The cover, full width, with the name over it: the invitation's face. -->
-        <section class="relative isolate overflow-hidden bg-blue-950 text-white">
+        <section class="relative isolate overflow-hidden bg-sage-950 text-white">
             <img v-if="event.cover_url" :src="event.cover_url" alt="" class="absolute inset-0 h-full w-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-b from-blue-950/30 via-blue-950/50 to-blue-950/85" aria-hidden="true" />
+            <div class="absolute inset-0 bg-gradient-to-b from-sage-950/30 via-sage-950/50 to-sage-950/85" aria-hidden="true" />
             <div class="page-frame relative py-14 sm:py-20">
                 <Link :href="route('calendar')" class="text-sm text-white/70 hover:text-white">← Calendar</Link>
                 <p class="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em]">
@@ -76,7 +76,7 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                         <span v-if="phase === 'during'" class="mr-1 inline-block h-2 w-2 animate-pulse rounded-full bg-white align-middle" />{{ phaseBadge[phase] }}
                     </span>
                     <span v-if="event.is_virtual" class="rounded-full bg-white/15 px-2.5 py-1">Online</span>
-                    <span v-if="event.status !== 'published'" class="rounded-full bg-amber-400 px-2.5 py-1 text-amber-950">{{ event.status }}</span>
+                    <span v-if="event.status !== 'published'" class="rounded-full bg-gold-400 px-2.5 py-1 text-gold-950">{{ event.status }}</span>
                 </p>
                 <h1 class="mt-3 max-w-3xl font-serif text-4xl font-semibold leading-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-6xl">{{ event.title }}</h1>
                 <p class="mt-4 text-lg text-white/90">{{ when(event.starts_at, event.all_day) }}<span v-if="endTime"> – {{ endTime }}</span></p>
@@ -88,7 +88,7 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                 </p>
                 <div class="mt-6 flex flex-wrap gap-3">
                     <a v-if="event.stream_url && phase !== 'after'" href="#live" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">● Watch live</a>
-                    <Link v-if="phase === 'after'" :href="route('events.album', event.id)" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-blue-950 hover:bg-white/90">Relive it</Link>
+                    <Link v-if="phase === 'after'" :href="route('events.album', event.id)" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-sage-950 hover:bg-white/90">Relive it</Link>
                     <a v-else href="#album" class="rounded-lg bg-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/25">Photos &amp; clips</a>
                     <Link v-if="canManage" :href="route('events.edit', event.id)" class="rounded-lg bg-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/25">Edit event</Link>
                 </div>
@@ -119,9 +119,9 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                 <section id="album" class="scroll-mt-4 space-y-5">
                     <ChapterHead :title="phase === 'during' ? 'Live from the event' : 'Photos & clips'" :count="media.length" :line="mediaLine">
                         <template #aside>
-                            <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:border-blue-200 hover:bg-blue-50"
+                            <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:border-sage-200 hover:bg-sage-50"
                                     @click="showUpload = !showUpload">{{ showUpload ? 'Cancel' : '+ Add photos or clips' }}</button>
-                            <Link v-if="media.length" :href="route('events.album', event.id)" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:border-blue-200 hover:bg-blue-50">Open the album →</Link>
+                            <Link v-if="media.length" :href="route('events.album', event.id)" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:border-sage-200 hover:bg-sage-50">Open the album →</Link>
                         </template>
                     </ChapterHead>
                     <PhotoUploader v-if="showUpload" :event-id="event.id" :people="tagPeople" @done="showUpload = false" />
@@ -149,28 +149,28 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                     <template v-if="!showRsvpForm">
                         <ul class="mt-3 space-y-1.5 text-sm">
                             <li v-for="p in household" :key="p.person_id" class="flex justify-between">
-                                <span>{{ p.name }}</span><span class="font-medium text-blue-900">{{ answerLabel[p.status] }}</span>
+                                <span>{{ p.name }}</span><span class="font-medium text-sage-900">{{ answerLabel[p.status] }}</span>
                             </li>
                         </ul>
-                        <button v-if="canRsvp" type="button" class="mt-3 cursor-pointer text-sm font-medium text-blue-900 hover:underline" @click="editingRsvp = true">Change RSVP</button>
+                        <button v-if="canRsvp" type="button" class="mt-3 cursor-pointer text-sm font-medium text-sage-900 hover:underline" @click="editingRsvp = true">Change RSVP</button>
                         <p v-else class="mt-3 text-xs text-gray-500">RSVPs are closed.</p>
                     </template>
                     <form v-else class="mt-3 space-y-3" @submit.prevent="submit">
                         <div v-if="form.answers.length > 1" class="flex gap-2 text-xs">
                             <span class="text-gray-500">Everyone:</span>
-                            <button v-for="s in ['yes', 'maybe', 'no']" :key="s" type="button" class="cursor-pointer text-blue-900 hover:underline" @click="setAll(s)">{{ answerLabel[s] }}</button>
+                            <button v-for="s in ['yes', 'maybe', 'no']" :key="s" type="button" class="cursor-pointer text-sage-900 hover:underline" @click="setAll(s)">{{ answerLabel[s] }}</button>
                         </div>
                         <div v-for="answer in form.answers" :key="answer.person_id" class="space-y-1">
                             <p class="text-sm font-medium">{{ answer.name }}</p>
                             <div class="grid grid-cols-3 overflow-hidden rounded-lg border border-gray-300 text-xs">
                                 <label v-for="s in ['yes', 'maybe', 'no']" :key="s"
-                                       :class="['cursor-pointer px-2 py-1.5 text-center', answer.status === s ? 'bg-blue-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50']">
+                                       :class="['cursor-pointer px-2 py-1.5 text-center', answer.status === s ? 'bg-sage-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50']">
                                     <input v-model="answer.status" type="radio" :value="s" class="sr-only" />{{ answerLabel[s] }}
                                 </label>
                             </div>
                         </div>
                         <input v-model="form.note" type="text" maxlength="255" placeholder="A note for the host (optional)" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
-                        <button type="submit" :disabled="form.processing" class="w-full cursor-pointer rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Send RSVP</button>
+                        <button type="submit" :disabled="form.processing" class="w-full cursor-pointer rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700">Send RSVP</button>
                     </form>
                 </section>
 
@@ -182,7 +182,7 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                     </p>
                     <ul class="mt-4 space-y-2">
                         <li v-for="p in going" :key="p.id">
-                            <Link :href="route('people.show', p.id)" class="flex items-center gap-2.5 text-sm hover:text-blue-900">
+                            <Link :href="route('people.show', p.id)" class="flex items-center gap-2.5 text-sm hover:text-sage-900">
                                 <Avatar :name="p.name" :src="p.avatar" size="h-8 w-8 text-xs" />{{ p.name }}
                             </Link>
                         </li>
@@ -194,15 +194,15 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                 </section>
 
                 <!-- Host tools: send the invitations, see every answer. -->
-                <section v-if="canManage" class="rounded-2xl border border-blue-200 bg-blue-50/50 p-5">
+                <section v-if="canManage" class="rounded-2xl border border-sage-200 bg-sage-50/50 p-5">
                     <h2 class="text-lg font-semibold">Host tools</h2>
                     <p class="mt-1 text-sm text-gray-600">{{ invitations.sent }} invited by email · {{ invitations.unsent }} not sent yet</p>
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <button v-if="invitations.unsent" type="button" :disabled="event.status !== 'published'" class="cursor-pointer rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50" @click="sendInvites(false)">Send invitations</button>
+                        <button v-if="invitations.unsent" type="button" :disabled="event.status !== 'published'" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700 disabled:opacity-50" @click="sendInvites(false)">Send invitations</button>
                         <button v-if="invitations.sent" type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm" @click="sendInvites(true)">Resend to all</button>
                     </div>
                     <p v-if="event.status !== 'published'" class="mt-2 text-xs text-gray-500">Publish the event first; guests can’t see drafts.</p>
-                    <ul class="mt-4 divide-y divide-blue-100 text-sm">
+                    <ul class="mt-4 divide-y divide-sage-100 text-sm">
                         <li v-for="g in guests" :key="g.id" class="py-1.5">
                             <div class="flex justify-between gap-2">
                                 <span>{{ g.name }}<span v-if="!g.has_email && !g.invited" class="text-gray-400" title="No email on file"> ✉︎✕</span></span>

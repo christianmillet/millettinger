@@ -8,7 +8,7 @@ defineProps({
 <template>
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-blue-900">{{ title }}</h1>
+            <h1 class="text-2xl font-bold text-sage-900">{{ title }}</h1>
             <p v-if="subtitle" class="mt-1 text-sm text-gray-500">{{ subtitle }}</p>
         </div>
         <div v-if="$slots.actions" class="flex-shrink-0">

@@ -53,9 +53,9 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
         </section>
 
         <!-- The welcome, with the next gathering as the picture. -->
-        <section class="relative isolate overflow-hidden bg-blue-950 text-white">
+        <section class="relative isolate overflow-hidden bg-sage-950 text-white">
             <img v-if="featured?.cover_url" :src="featured.cover_url" alt="" class="absolute inset-0 h-full w-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-b from-blue-950/50 via-blue-950/60 to-blue-950/90" aria-hidden="true"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-sage-950/50 via-sage-950/60 to-sage-950/90" aria-hidden="true"></div>
             <div class="page-frame relative grid gap-8 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end">
                 <div>
                     <p class="text-sm font-semibold uppercase tracking-widest text-white/70">Welcome home{{ firstName ? `, ${firstName}` : '' }}</p>
@@ -67,24 +67,24 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                         Every gathering, every picture and every connection in one place.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <Link :href="route('me')" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-blue-950 hover:bg-blue-50">My page</Link>
+                        <Link :href="route('me')" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-sage-950 hover:bg-sage-50">My page</Link>
                         <Link :href="route('calendar')" class="rounded-lg border border-white/40 px-4 py-2 text-sm font-medium hover:bg-white/10">Calendar</Link>
                         <Link :href="route('tribes')" class="rounded-lg border border-white/40 px-4 py-2 text-sm font-medium hover:bg-white/10">Tribes</Link>
-                        <Link v-if="waiting" :href="route('me')" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-300">
+                        <Link v-if="waiting" :href="route('me')" class="rounded-lg bg-gold-400 px-4 py-2 text-sm font-semibold text-gold-950 hover:bg-gold-300">
                             {{ waiting }} {{ waiting === 1 ? 'invitation needs' : 'invitations need' }} your answer
                         </Link>
                     </div>
                 </div>
 
                 <Link v-if="featured" :href="route('events.show', featured.id)" class="block rounded-2xl bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur transition hover:bg-white/15">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-amber-300">Next up</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-gold-300">Next up</p>
                     <p class="mt-2 text-2xl font-semibold">{{ featured.title }}</p>
                     <p class="mt-1 text-sm text-white/80">{{ when(featured.starts_at, featured.all_day) }}</p>
                     <p v-if="featured.location || featured.is_virtual" class="text-sm text-white/70">{{ featured.is_virtual ? 'Online' : featured.location }}</p>
                     <p v-if="featured.description" class="mt-3 line-clamp-3 text-sm text-white/75">{{ featured.description }}</p>
                     <p class="mt-4 text-sm font-medium">
                         <span v-if="featured.going">{{ featured.going }} going · </span>
-                        <span v-if="featured.my_status === 'pending'" class="text-amber-300">Answer the invitation →</span>
+                        <span v-if="featured.my_status === 'pending'" class="text-gold-300">Answer the invitation →</span>
                         <span v-else>See the event →</span>
                     </p>
                 </Link>
@@ -97,7 +97,7 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                          :line="thisWeek.length ? 'The newest moments from the people around you.' : 'Nothing posted this week yet. A new puppy, a play, a good dinner: add it.'"
                          :href="route('memories')" cta="All memories →">
                 <template #aside>
-                    <Link :href="route('memories.create')" class="rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800">Add a moment</Link>
+                    <Link :href="route('memories.create')" class="rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700">Add a moment</Link>
                 </template>
             </ChapterHead>
             <div v-if="thisWeek.length" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -113,8 +113,8 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
             </div>
         </Band>
 
-        <!-- The newest pictures and clips, on navy like TC's photo wall. -->
-        <Band v-if="photos.length" tone="navy" title="Photos">
+        <!-- The newest pictures and clips, on deep sage like TC's photo wall. -->
+        <Band v-if="photos.length" tone="sage" title="Photos">
             <ChapterHead title="Newest photos & clips" line="From every event you were invited to, whether you made it or not." :href="route('photos')" cta="All photos →" dark />
             <PhotoMosaic :photos="photos" class="mt-6" @open="viewing = $event" />
         </Band>
@@ -129,10 +129,10 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                     <div class="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
                         <Link v-for="p in people" :key="p.id" :href="route('people.show', p.id)" class="group flex flex-col items-center text-center">
                             <Avatar :name="p.name" :src="p.avatar" size="h-16 w-16 text-xl" />
-                            <span class="mt-2 line-clamp-2 text-xs font-medium text-gray-800 group-hover:text-blue-900">{{ p.name }}</span>
+                            <span class="mt-2 line-clamp-2 text-xs font-medium text-gray-800 group-hover:text-sage-900">{{ p.name }}</span>
                         </Link>
                     </div>
-                    <Link v-if="myPerson" :href="route('people.tree', myPerson)" class="mt-6 inline-block text-sm font-medium text-blue-900 hover:text-blue-700">See your family tree →</Link>
+                    <Link v-if="myPerson" :href="route('people.tree', myPerson)" class="mt-6 inline-block text-sm font-medium text-sage-900 hover:text-sage-700">See your family tree →</Link>
                 </div>
                 <div v-if="connections.length">
                     <h3 class="text-sm font-semibold uppercase tracking-wide text-sand-800">Family connections</h3>
@@ -144,9 +144,9 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                                 <Avatar :name="c.person.name" :src="c.person.avatar" size="h-9 w-9 text-sm ring-2 ring-white" />
                             </div>
                             <p class="text-sm text-gray-700">
-                                <Link :href="route('people.show', c.relative.id)" class="font-semibold text-gray-900 hover:text-blue-900">{{ c.relative.name }}</Link>
+                                <Link :href="route('people.show', c.relative.id)" class="font-semibold text-gray-900 hover:text-sage-900">{{ c.relative.name }}</Link>
                                 is
-                                <Link :href="route('people.show', c.person.id)" class="font-semibold text-gray-900 hover:text-blue-900">{{ c.person.name }}</Link>’s {{ c.words }}
+                                <Link :href="route('people.show', c.person.id)" class="font-semibold text-gray-900 hover:text-sage-900">{{ c.person.name }}</Link>’s {{ c.words }}
                             </p>
                         </li>
                     </ul>
@@ -159,14 +159,14 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
             <ChapterHead title="Tribes" :count="counts.tribes" line="Family branches and circles of friends. Tribes can hold smaller tribes, and each one has its own page." :href="route('tribes')" cta="All tribes →" />
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Link v-for="t in tribes" :key="t.id" :href="route('tribes.show', t.slug)"
-                      class="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-blue-300">
+                      class="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-sage-300">
                     <div class="relative flex aspect-[16/7] items-end bg-gradient-to-br from-sand-300 to-sand-600 p-3">
                         <img v-if="t.cover" :src="t.cover" alt="" class="absolute inset-0 h-full w-full object-cover" />
-                        <span v-if="t.mine" class="relative rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-blue-900">Your tribe</span>
+                        <span v-if="t.mine" class="relative rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-sage-900">Your tribe</span>
                     </div>
                     <div class="p-4">
                         <p v-if="t.parent" class="text-[11px] font-semibold uppercase tracking-wide text-sand-600">{{ t.parent }}</p>
-                        <p class="font-semibold text-gray-900 group-hover:text-blue-900">{{ t.name }}</p>
+                        <p class="font-semibold text-gray-900 group-hover:text-sage-900">{{ t.name }}</p>
                         <p class="text-sm text-gray-500">{{ t.count }} {{ t.count === 1 ? 'person' : 'people' }}</p>
                     </div>
                 </Link>
@@ -198,7 +198,7 @@ const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tom
                             <p class="text-sm text-gray-800">“{{ m.body }}”</p>
                             <p class="mt-2 text-xs text-gray-500">
                                 {{ m.author }} · {{ shortDate(m.at) }} ·
-                                <Link :href="route('events.show', m.event.id)" class="font-medium text-blue-900 hover:text-blue-700">{{ m.event.title }}</Link>
+                                <Link :href="route('events.show', m.event.id)" class="font-medium text-sage-900 hover:text-sage-700">{{ m.event.title }}</Link>
                             </p>
                         </li>
                     </ul>

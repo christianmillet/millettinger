@@ -1,6 +1,6 @@
-# Millettinger — build plan
+# Frambly — build plan
 
-_Working name (Millet + Ettinger). A private site for an extended family and its
+_On the web at frambly.app. A private site for an extended family and its
 friends, about two things: **events** and **relationships**._
 
 ## Product

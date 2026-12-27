@@ -25,13 +25,13 @@ const facts = computed(() => [
         <section class="flex flex-wrap items-center gap-6 rounded-2xl border border-gray-200 bg-white px-7 py-6">
             <Avatar :name="pet.name" :src="pet.avatar" size="h-24 w-24 text-3xl shadow ring-4 ring-white" />
             <div class="min-w-0 flex-1 basis-[280px]">
-                <h1 class="text-[28px] font-bold leading-tight text-blue-900">{{ pet.name }}</h1>
+                <h1 class="text-[28px] font-bold leading-tight text-sage-900">{{ pet.name }}</h1>
                 <p class="text-sm text-gray-500">{{ facts.join(' · ') }}</p>
                 <p class="mt-1 text-sm text-gray-600">Lives with {{ pet.household.name }}</p>
             </div>
             <div class="ml-auto flex flex-wrap gap-3">
-                <Link :href="route('memories.create', { pet: pet.id })" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Add a moment</Link>
-                <Link v-if="canEdit" :href="route('pets.edit', pet.id)" class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50">Edit</Link>
+                <Link :href="route('memories.create', { pet: pet.id })" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700">Add a moment</Link>
+                <Link v-if="canEdit" :href="route('pets.edit', pet.id)" class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-sage-900 hover:bg-sage-50">Edit</Link>
             </div>
         </section>
 
@@ -39,7 +39,7 @@ const facts = computed(() => [
 
         <div v-if="pet.household.members.length" class="mt-6 flex flex-wrap gap-2">
             <Link v-for="m in pet.household.members" :key="m.id" :href="route('people.show', m.id)"
-                  class="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3 text-sm hover:border-blue-200">
+                  class="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3 text-sm hover:border-sage-200">
                 <Avatar :name="m.name" :src="m.avatar" size="h-7 w-7 text-xs" />{{ m.name }}
             </Link>
         </div>

@@ -14,7 +14,7 @@ const remove = (p) => {
 
 <template>
     <AppLayout title="Photos to review">
-        <p class="text-sm"><Link :href="route('memories')" class="text-blue-900 hover:text-blue-700">Memories</Link> › review</p>
+        <p class="text-sm"><Link :href="route('memories')" class="text-sage-900 hover:text-sage-700">Memories</Link> › review</p>
         <h1 class="text-3xl font-bold tracking-tight text-gray-900">Photos to review</h1>
         <p class="mt-1 max-w-2xl text-gray-500">The image filter held these back, so nobody else has seen them. Release any it got wrong. Only hosts see this page.</p>
 
@@ -24,12 +24,12 @@ const remove = (p) => {
                 <img v-else :src="p.thumb || p.src" alt="" class="aspect-[4/3] w-full object-cover blur-xl transition hover:blur-none" />
                 <figcaption class="space-y-2 p-4 text-sm">
                     <p class="text-gray-900">From <strong>{{ p.uploaded_by || 'someone' }}</strong>
-                        <template v-if="p.moment"> for <Link :href="route('memories.show', p.moment.id)" class="text-blue-900 hover:underline">{{ p.moment.title }}</Link></template>
-                        <template v-else-if="p.event"> for <Link :href="route('events.show', p.event.id)" class="text-blue-900 hover:underline">{{ p.event.title }}</Link></template>
+                        <template v-if="p.moment"> for <Link :href="route('memories.show', p.moment.id)" class="text-sage-900 hover:underline">{{ p.moment.title }}</Link></template>
+                        <template v-else-if="p.event"> for <Link :href="route('events.show', p.event.id)" class="text-sage-900 hover:underline">{{ p.event.title }}</Link></template>
                     </p>
                     <p class="text-xs text-gray-500">{{ p.note }}</p>
                     <div class="flex gap-2 pt-1">
-                        <button type="button" class="cursor-pointer rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800" @click="release(p)">Release</button>
+                        <button type="button" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700" @click="release(p)">Release</button>
                         <button type="button" class="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50" @click="remove(p)">Remove</button>
                     </div>
                 </figcaption>

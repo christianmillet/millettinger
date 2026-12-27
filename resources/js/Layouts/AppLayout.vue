@@ -20,7 +20,7 @@ const status = computed(() => page.props.flash?.status)
     <div class="min-h-screen bg-gray-50">
         <CommunityHeader />
         <div v-if="status" class="page-frame pt-4">
-            <p role="status" class="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-900">{{ status }}</p>
+            <p role="status" class="rounded-lg bg-sage-50 px-4 py-3 text-sm text-sage-900">{{ status }}</p>
         </div>
         <main v-if="framed" class="page-frame py-8">
             <slot />

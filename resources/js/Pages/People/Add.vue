@@ -31,7 +31,7 @@ const relativeName = computed(() => props.people.find((p) => p.id === Number(for
 const save = () => form.post(route('people.add.store'), { preserveScroll: true, onSuccess: () => { form.defaults(blank()); form.reset() } })
 
 const field = 'mt-1 w-full rounded-lg border-gray-300 text-sm'
-const tab = (on) => ['rounded-lg px-3 py-1.5 text-sm font-medium', on ? 'bg-blue-900 text-white' : 'bg-white text-gray-700 ring-1 ring-gray-200']
+const tab = (on) => ['rounded-lg px-3 py-1.5 text-sm font-medium', on ? 'bg-sage-900 text-white' : 'bg-white text-gray-700 ring-1 ring-gray-200']
 const tribeSearch = ref('')
 const shownTribes = computed(() => props.tribes.filter((t) => t.name.toLowerCase().includes(tribeSearch.value.toLowerCase())))
 </script>
@@ -122,14 +122,14 @@ const shownTribes = computed(() => props.tribes.filter((t) => t.name.toLowerCase
                     <p v-for="(e, k) in form.errors" :key="k">{{ e }}</p>
                 </div>
                 <div class="flex justify-end">
-                    <button :disabled="form.processing" class="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Add to the site</button>
+                    <button :disabled="form.processing" class="rounded-lg bg-clay-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-clay-700">Add to the site</button>
                 </div>
             </form>
 
             <aside v-if="recent.length" class="lg:pt-20">
                 <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-900">Added lately</h2>
                 <ul class="mt-3 space-y-1.5">
-                    <li v-for="p in recent" :key="p.id"><Link :href="route('people.show', p.id)" class="text-sm text-blue-900 hover:text-blue-700">{{ p.name }}</Link></li>
+                    <li v-for="p in recent" :key="p.id"><Link :href="route('people.show', p.id)" class="text-sm text-sage-900 hover:text-sage-700">{{ p.name }}</Link></li>
                 </ul>
             </aside>
         </div>

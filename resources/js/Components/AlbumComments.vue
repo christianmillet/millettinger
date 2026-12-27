@@ -88,7 +88,7 @@ const field = computed(() => (props.dark
                 </div>
                 <form v-if="replyTo === c.id" class="flex gap-2" @submit.prevent="reply(c)">
                     <input v-model="replyBody" type="text" maxlength="2000" :placeholder="`Reply to ${c.author.split(' ')[0]}…`" :class="['min-w-0 flex-1 rounded-lg border px-3 py-1.5 text-sm', field]" />
-                    <button type="submit" :disabled="busy || !replyBody.trim()" class="cursor-pointer rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50">Reply</button>
+                    <button type="submit" :disabled="busy || !replyBody.trim()" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700 disabled:opacity-50">Reply</button>
                 </form>
             </div>
         </div>
@@ -97,7 +97,7 @@ const field = computed(() => (props.dark
                       :class="['min-h-10 min-w-0 flex-1 resize-none rounded-lg border px-3 py-2 text-sm', field]"
                       @keydown.enter.exact.prevent="post" />
             <button type="submit" :disabled="busy || !body.trim()"
-                    class="cursor-pointer self-end rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50">Post</button>
+                    class="cursor-pointer self-end rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700 disabled:opacity-50">Post</button>
         </form>
         <p v-if="error" class="text-xs text-red-500">{{ error }}</p>
     </div>

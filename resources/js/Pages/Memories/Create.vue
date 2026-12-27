@@ -75,7 +75,7 @@ const field = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
 
 <template>
     <AppLayout :title="m ? 'Edit moment' : 'Add a moment'">
-        <p class="text-sm"><Link :href="route('memories')" class="text-blue-900 hover:text-blue-700">Memories</Link> › {{ m ? 'edit' : 'add' }}</p>
+        <p class="text-sm"><Link :href="route('memories')" class="text-sage-900 hover:text-sage-700">Memories</Link> › {{ m ? 'edit' : 'add' }}</p>
         <h1 class="text-3xl font-bold tracking-tight text-gray-900">{{ m ? 'Edit this moment' : 'Add a moment' }}</h1>
         <p class="mt-1 text-gray-500">A few photos and a line about what happened. It lands on the page of everyone in it.</p>
 
@@ -83,7 +83,7 @@ const field = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
             <div class="space-y-6">
                 <Card v-if="!m">
                     <label :class="label">Photos and clips</label>
-                    <input type="file" accept="image/*,video/*" multiple class="mt-2 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-blue-900 hover:file:bg-blue-100" @change="pick" />
+                    <input type="file" accept="image/*,video/*" multiple class="mt-2 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-sage-50 file:px-3 file:py-1.5 file:text-sage-900 hover:file:bg-sage-100" @change="pick" />
                     <p class="mt-1 text-xs text-gray-400">Up to 30 at a time. Every photo is checked by an image filter before anyone else sees it.</p>
                     <p v-for="(e, i) in photoErrors" :key="i" class="mt-1 text-xs text-red-600">{{ e }}</p>
                 </Card>
@@ -111,14 +111,14 @@ const field = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
                             </label>
                         </div>
 
-                        <div v-if="kind?.milestone" class="rounded-lg bg-amber-50 p-3 ring-1 ring-amber-200">
+                        <div v-if="kind?.milestone" class="rounded-lg bg-gold-50 p-3 ring-1 ring-gold-200">
                             <label :class="label">Whose news is this?
                                 <select v-model="form.owner" :class="field">
                                     <option value="" disabled>Choose</option>
                                     <option v-for="o in ownerOptions" :key="o.key" :value="o.key">{{ o.label }}</option>
                                 </select>
                             </label>
-                            <p class="mt-1 text-xs text-amber-900">Your news is yours to announce. Only the person it’s about, an adult in the household, the tribe’s steward or the event’s host can post it. Everyone else can add photos and congratulations once it’s up.</p>
+                            <p class="mt-1 text-xs text-gold-900">Your news is yours to announce. Only the person it’s about, an adult in the household, the tribe’s steward or the event’s host can post it. Everyone else can add photos and congratulations once it’s up.</p>
                             <p v-if="form.errors.owner_type" class="mt-1 text-xs text-red-600">{{ form.errors.owner_type }}</p>
                         </div>
 
@@ -187,7 +187,7 @@ const field = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
                     </div>
                     <p class="mt-3 text-xs text-gray-400">The people in it can always see it, and can take themselves out.</p>
                 </Card>
-                <button type="submit" :disabled="form.processing" class="w-full cursor-pointer rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                <button type="submit" :disabled="form.processing" class="w-full cursor-pointer rounded-lg bg-clay-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-clay-700 disabled:opacity-50">
                     <template v-if="form.progress">Uploading… {{ form.progress.percentage }}%</template>
                     <template v-else>{{ m ? 'Save' : 'Post it' }}</template>
                 </button>

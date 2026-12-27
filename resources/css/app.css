@@ -13,8 +13,37 @@
     --color-sand-50: #f6f1e7;
     --color-sand-200: #e3dbc9;
     --color-sand-300: #d9cfb8;
+    --color-sand-400: #c4b899;
     --color-sand-600: #8a7f6a;
     --color-sand-800: #5b5345;
+
+    /* Frambly's colors, from the logo: sage-500, clay-500 and gold-400 are its
+       exact three. Sage is links, headings and dark bands; clay is the main
+       button (600, so white text stays readable); gold asks for attention. */
+    --color-sage-50: #eef2ed;
+    --color-sage-100: #dfe7dd;
+    --color-sage-200: #c5d2c3;
+    --color-sage-300: #a5b8a3;
+    --color-sage-400: #8aa088;
+    --color-sage-500: #758c74;
+    --color-sage-600: #5d745d;
+    --color-sage-700: #4f7558;
+    --color-sage-800: #3f6549;
+    --color-sage-900: #33573d;
+    --color-sage-950: #1d3325;
+
+    --color-clay-500: #c9552c;
+    --color-clay-600: #bf4e27;
+    --color-clay-700: #a5411f;
+
+    --color-gold-50: #fdf6e9;
+    --color-gold-100: #faead0;
+    --color-gold-200: #f4d7a5;
+    --color-gold-300: #efbe72;
+    --color-gold-400: #df9734;
+    --color-gold-800: #7a4d10;
+    --color-gold-900: #65400f;
+    --color-gold-950: #3f2a08;
 }
 
 /* The site's one width, from TrojanConnect: the header and every page frame

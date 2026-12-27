@@ -29,7 +29,7 @@ const field = 'mt-1 w-full rounded-lg border-gray-300 text-sm'
 <template>
     <AppLayout :title="`Edit ${person.first_name}`">
         <div class="mx-auto max-w-2xl">
-            <Link :href="route('people.show', person.id)" class="text-sm text-blue-900 hover:text-blue-700">← Back to the page</Link>
+            <Link :href="route('people.show', person.id)" class="text-sm text-sage-900 hover:text-sage-700">← Back to the page</Link>
             <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900">Edit {{ person.first_name }}’s page</h1>
 
             <form class="mt-6 space-y-5 rounded-2xl bg-white p-6 ring-1 ring-gray-200" @submit.prevent="save">
@@ -63,7 +63,7 @@ const field = 'mt-1 w-full rounded-lg border-gray-300 text-sm'
                 <p v-for="(e, k) in form.errors" :key="k" class="text-sm text-red-600">{{ e }}</p>
                 <div class="flex justify-end gap-3">
                     <Link :href="route('people.show', person.id)" class="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">Cancel</Link>
-                    <button :disabled="form.processing" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Save</button>
+                    <button :disabled="form.processing" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700">Save</button>
                 </div>
             </form>
         </div>

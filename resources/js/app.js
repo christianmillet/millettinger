@@ -5,7 +5,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from 'ziggy-js';
 
 createInertiaApp({
-    title: (title) => (title ? `${title} · Millettinger` : 'Millettinger'),
+    title: (title) => (title ? `${title} · Frambly` : 'Frambly'),
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })
@@ -13,5 +13,5 @@ createInertiaApp({
             .use(ZiggyVue)
             .mount(el);
     },
-    progress: { color: '#1e3a8a' },
+    progress: { color: '#c9552c' },
 });

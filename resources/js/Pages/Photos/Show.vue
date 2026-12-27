@@ -43,7 +43,7 @@ const back = props.photo.event ? route('photos', { album: props.photo.event.id }
                 <p v-if="photo.caption" class="text-lg text-gray-900">{{ photo.caption }}</p>
                 <p class="mt-1 text-sm text-gray-500">
                     <template v-if="photo.uploaded_by">Added by {{ photo.uploaded_by }} · </template>{{ shortDate(photo.at) }}
-                    <template v-if="photo.event"> · <Link :href="route('events.show', photo.event.id)" class="text-blue-900 hover:text-blue-700">{{ photo.event.title }}</Link></template>
+                    <template v-if="photo.event"> · <Link :href="route('events.show', photo.event.id)" class="text-sage-900 hover:text-sage-700">{{ photo.event.title }}</Link></template>
                 </p>
                 <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-gray-900">Comments</h2>
                 <CommentThread class="mt-4" on="photo" :id="photo.id" :comments="comments" />
@@ -53,10 +53,10 @@ const back = props.photo.event ? route('photos', { album: props.photo.event.id }
                 <div>
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-900">In this {{ photo.kind === 'video' ? 'clip' : 'photo' }}</h2>
-                        <button type="button" class="text-sm font-medium text-blue-900 hover:text-blue-700" @click="tagging = !tagging">{{ tagging ? 'Cancel' : 'Tag people' }}</button>
+                        <button type="button" class="text-sm font-medium text-sage-900 hover:text-sage-700" @click="tagging = !tagging">{{ tagging ? 'Cancel' : 'Tag people' }}</button>
                     </div>
                     <div v-if="!tagging" class="mt-3 flex flex-wrap gap-2">
-                        <Link v-for="p in photo.people" :key="p.id" :href="route('people.show', p.id)" class="rounded-full bg-white px-3 py-1 text-sm ring-1 ring-gray-200 hover:ring-blue-300">{{ p.name }}</Link>
+                        <Link v-for="p in photo.people" :key="p.id" :href="route('people.show', p.id)" class="rounded-full bg-white px-3 py-1 text-sm ring-1 ring-gray-200 hover:ring-sage-300">{{ p.name }}</Link>
                         <p v-if="!photo.people.length" class="text-sm text-gray-500">Nobody tagged yet.</p>
                     </div>
                     <form v-else class="mt-3 space-y-3" @submit.prevent="save">
@@ -64,11 +64,11 @@ const back = props.photo.event ? route('photos', { album: props.photo.event.id }
                         <select v-model="form.people" multiple size="8" class="w-full rounded-lg border-gray-300 text-sm">
                             <option v-for="p in everyone" :key="p.id" :value="p.id">{{ p.name }}</option>
                         </select>
-                        <button :disabled="form.processing" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white">Save</button>
+                        <button :disabled="form.processing" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white">Save</button>
                     </form>
                 </div>
                 <div class="flex gap-3 text-sm">
-                    <a :href="photo.src" download class="font-medium text-blue-900 hover:text-blue-700">Download</a>
+                    <a :href="photo.src" download class="font-medium text-sage-900 hover:text-sage-700">Download</a>
                     <button v-if="photo.can_edit" type="button" class="text-gray-500 hover:text-red-600" @click="remove">Remove</button>
                 </div>
             </aside>

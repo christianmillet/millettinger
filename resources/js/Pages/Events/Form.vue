@@ -109,7 +109,7 @@ const input = 'w-full rounded-lg border border-gray-300 px-3 py-2'
                         </label>
                     </div>
                 </fieldset>
-                <button type="submit" :disabled="form.processing" class="rounded-lg bg-blue-900 px-5 py-2 font-medium text-white">{{ event ? 'Save' : 'Create event' }}</button>
+                <button type="submit" :disabled="form.processing" class="rounded-lg bg-clay-600 px-5 py-2 font-medium text-white">{{ event ? 'Save' : 'Create event' }}</button>
             </div>
         </form>
     </AppLayout>

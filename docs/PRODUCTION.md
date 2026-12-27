@@ -1,4 +1,4 @@
-# Putting Millettinger in production
+# Putting Frambly in production
 
 The shortest safe path, alongside TrojanConnect on the M4 (Apache, MySQL,
 Mailgun). Nothing here touches TrojanConnect: its own folder, database,
@@ -33,6 +33,7 @@ GRANT ALL ON millettinger.* TO 'millettinger'@'localhost';
 Then set these in `.env`:
 
 ```dotenv
+APP_NAME=Frambly
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://family.example.com
@@ -49,7 +50,7 @@ MAIL_MAILER=mailgun
 MAILGUN_DOMAIN=mg.example.com
 MAILGUN_SECRET=…
 MAIL_FROM_ADDRESS=family@example.com
-MAIL_FROM_NAME="Millettinger"
+MAIL_FROM_NAME="Frambly"
 
 SESSION_SECURE_COOKIE=true
 ```
