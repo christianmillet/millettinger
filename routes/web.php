@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AddPersonController;
 use App\Http\Controllers\AlbumController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\SignInController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EventController;
@@ -19,13 +20,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/sign-in', [SignInController::class, 'create'])->name('login');
-    Route::post('/sign-in', [SignInController::class, 'store'])->middleware('throttle:10,1')->name('login.send');
+    Route::post('/sign-in', [SignInController::class, 'store'])->middleware('throttle:20,1')->name('login.store');
 });
+Route::post('/sign-in/link', [SignInController::class, 'send'])->middleware('throttle:10,1')->name('login.send');
 Route::get('/sign-in/{user}', [SignInController::class, 'link'])->name('login.link');
 Route::get('/invite/{event}/{user}', [InvitationController::class, 'open'])->name('invite.open');
 
 Route::middleware('auth')->group(function () {
     Route::post('/sign-out', [SignInController::class, 'destroy'])->name('logout');
+    Route::get('/account/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/account/password', [PasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 
     Route::get('/', HomeController::class)->name('home');
 

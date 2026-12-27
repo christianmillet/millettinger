@@ -113,9 +113,9 @@ const shownTribes = computed(() => props.tribes.filter((t) => t.name.toLowerCase
                         <input v-model="form.login" type="checkbox" :disabled="!form.email" /> Let them sign in with their email
                     </label>
                     <label class="mt-2 flex items-center gap-2 text-sm" :class="!(form.email && form.login) && 'opacity-50'">
-                        <input v-model="form.send_link" type="checkbox" :disabled="!(form.email && form.login)" /> Email them a sign-in link now
+                        <input v-model="form.send_link" type="checkbox" :disabled="!(form.email && form.login)" /> Email them a welcome now, with a link to join
                     </label>
-                    <p class="mt-2 text-xs text-gray-500">Either way, inviting them to an event sends a link that signs them in.</p>
+                    <p class="mt-2 text-xs text-gray-500">Either way, inviting them to an event sends a link that signs them in. They choose a password once, then stay signed in.</p>
                 </section>
 
                 <div v-if="Object.keys(form.errors).length" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">

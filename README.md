@@ -16,7 +16,7 @@ php artisan migrate --seed      # a small made-up family to click around in
 composer run dev
 ```
 
-Sign in by email link. With `MAIL_MAILER=log` the link lands in
+The first sign-in is by email link, then you choose a password. With `MAIL_MAILER=log` the link lands in
 `storage/logs/laravel.log`. Seeded logins: `admin@example.test`,
 `host@example.test`, `member@example.test`.
 

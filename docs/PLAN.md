@@ -36,8 +36,9 @@ Laravel 13 · Inertia 2 · Vue 3 (plain JS, like TrojanConnect) · Tailwind 4
 (the Laravel 13 skeleton's default; class names are the same as TrojanConnect's
 Tailwind 3) · Pest · MySQL in production, SQLite in tests · database queue.
 
-Sign-in is by **emailed link** (no passwords) — grandparents won't keep a
-password. Hosts invite people; there is no open registration.
+People are **members**: they come in once by an emailed link or invitation,
+choose a password, and stay signed in. The emailed link stays as the way back
+in for anyone who forgets it. Hosts invite people; there is no open registration.
 
 Hosting: alongside TrojanConnect on the M4 server (Apache vhost + the same
 `deploy.sh` pattern). Photos on private R2 storage, served through the app.

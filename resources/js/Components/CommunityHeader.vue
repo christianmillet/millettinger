@@ -64,6 +64,7 @@ const stackedClass = (active) => [
                         <DropdownLink v-if="user.can_host" :href="route('people.add')">Add people</DropdownLink>
                         <DropdownLink v-if="user.can_host" :href="route('review')">Photos to review<template v-if="user.to_review"> ({{ user.to_review }})</template></DropdownLink>
                         <div class="border-t border-gray-100" />
+                        <DropdownLink :href="route('password.edit')">{{ user.has_password ? 'Change password' : 'Choose a password' }}</DropdownLink>
                         <button type="button" class="block w-full cursor-pointer px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-100"
                                 @click="router.post(route('logout'))">Sign out</button>
                     </template>
