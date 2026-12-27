@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 /**
  * A person's family as the tree chart draws it (resources/js/Components/Tree):
- * the people within two generations either way, the couples, the parent lines
+ * the people within three generations either way, the couples, the parent lines
  * and the sibling pairs. The graph shape is TrojanConnect's; the walk is
  * simpler, since there are no yearbook guesses to fold in.
  */
@@ -18,7 +18,7 @@ class FamilyTree
     /** Stops a runaway walk through a heavily linked family. */
     private const MAX_PEOPLE = 80;
 
-    private const GENERATIONS = 2;
+    private const GENERATIONS = 3;
 
     /** How far up (-) or down (+) a relation moves from the person it is read from. */
     private const STEP = [
@@ -43,6 +43,9 @@ class FamilyTree
         'parent.child' => 'Sibling', 'parent.sibling.child' => 'Cousin', 'aunt_uncle.child' => 'Cousin',
         'parent.parent.parent' => 'Great-grandparent', 'child.child.child' => 'Great-grandchild',
         'grandparent.parent' => 'Great-grandparent', 'grandchild.child' => 'Great-grandchild',
+        'parent.grandparent' => 'Great-grandparent', 'child.grandchild' => 'Great-grandchild',
+        'parent.parent.sibling' => 'Great-aunt/uncle', 'grandparent.sibling' => 'Great-aunt/uncle',
+        'sibling.child.child' => 'Grandniece/nephew', 'niece_nephew.child' => 'Grandniece/nephew',
         'parent.parent.child' => 'Aunt/Uncle', 'child.child.parent' => 'Child',
     ];
 
@@ -146,7 +149,8 @@ class FamilyTree
                 <=> [$kin[$b->id]['generation'], $b->birth_date?->timestamp ?? PHP_INT_MAX, $b->id])
             ->map(fn (Person $p) => [
                 'id' => $p->id,
-                'name' => $p->displayName(),
+                'name' => $p->label(),
+                'first' => $p->shortName(),
                 'grad_year' => null,
                 'year_label' => $p->birth_date ? (string) $p->birth_date->year : null,
                 'face' => null,

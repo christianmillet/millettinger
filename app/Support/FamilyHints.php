@@ -117,12 +117,12 @@ class FamilyHints
 
                 $hints[$id] = [
                     'id' => $id,
-                    'name' => $next->relative->displayName(),
+                    'name' => $next->relative->label(),
                     'avatar' => $next->relative->avatarUrl(),
                     'born' => $next->relative->birth_date?->year,
                     'relation' => $relation,
                     'role' => Family::SINGULAR[$relation],
-                    'because' => $next->person->displayName().'’s '.Family::SINGULAR[$next->relation],
+                    'because' => $next->person->label().'’s '.Family::SINGULAR[$next->relation],
                     'likely' => $likely,
                 ];
             }

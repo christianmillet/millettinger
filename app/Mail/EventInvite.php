@@ -41,7 +41,7 @@ class EventInvite extends Mailable
             'when' => $this->event->all_day
                 ? $this->event->starts_at->format('l, F j')
                 : $this->event->starts_at->format('l, F j \a\t g:i A'),
-            'host' => $this->event->host->name,
+            'host' => $this->event->host->label(),
         ]);
     }
 }

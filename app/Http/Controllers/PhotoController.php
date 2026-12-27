@@ -72,7 +72,7 @@ class PhotoController extends Controller
                 ->orderByDesc('starts_at')->limit(30)->get(['id', 'title', 'starts_at'])
                 ->map(fn (Event $e) => ['id' => $e->id, 'title' => $e->title]),
             'people' => Person::query()->orderBy('last_name')->orderBy('first_name')->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName()]),
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label()]),
         ]);
     }
 
@@ -83,18 +83,18 @@ class PhotoController extends Controller
         if ($photo->event_id) {
             return redirect()->route('events.album', [$photo->event_id, 'photo' => $photo->id]);
         }
-        $photo->load(['event', 'people', 'comments.user', 'uploader']);
+        $photo->load(['event', 'people', 'comments.user.person', 'uploader.person']);
 
         return Inertia::render('Photos/Show', [
             'photo' => [
                 ...$photo->card(),
-                'uploaded_by' => $photo->uploader?->name,
-                'people' => $photo->people->map(fn ($p) => ['id' => $p->id, 'name' => $p->displayName()]),
+                'uploaded_by' => $photo->uploader?->label(),
+                'people' => $photo->people->map(fn ($p) => ['id' => $p->id, 'name' => $p->label()]),
                 'can_edit' => $request->user()->can('update', $photo),
             ],
             'comments' => $photo->comments->sortBy('created_at')->values()->map(fn ($c) => $c->card($request->user())),
             'everyone' => Person::query()->orderBy('last_name')->orderBy('first_name')->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName()]),
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label()]),
             // The photos either side in the same album (or the family photos), newest first.
             'newer' => $this->neighbour($request, $photo, '>'),
             'older' => $this->neighbour($request, $photo, '<'),
@@ -216,10 +216,10 @@ class PhotoController extends Controller
             'id' => $photo->id,
             'caption' => $photo->caption,
             'at' => ($photo->taken_on ?? $photo->created_at)->toIso8601String(),
-            'uploader' => $photo->uploader ? ['name' => $photo->uploader->name, 'person_id' => $photo->uploader->person_id] : null,
+            'uploader' => $photo->uploader ? ['name' => $photo->uploader->label(), 'person_id' => $photo->uploader->person_id] : null,
             'chapter' => $photo->chapter ? ['id' => $photo->chapter->id, 'title' => $photo->chapter->title] : null,
-            'people' => $photo->people->sortBy(fn ($p) => $p->displayName())->values()
-                ->map(fn ($p) => ['id' => $p->id, 'name' => $p->displayName(), 'avatar' => $p->avatarUrl()]),
+            'people' => $photo->people->sortBy(fn ($p) => $p->label())->values()
+                ->map(fn ($p) => ['id' => $p->id, 'name' => $p->label(), 'avatar' => $p->avatarUrl()]),
             ...$this->heartsFor($photo, $user),
             'comments' => Comment::thread($photo->comments, $user),
             'hidden' => $photo->isHidden(),
@@ -302,7 +302,7 @@ class PhotoController extends Controller
             'count' => $hearts->count(),
             'mine' => $hearts->contains('id', $user->id),
             'faces' => $hearts->take(8)->map(fn (User $u) => [
-                'name' => $u->person?->displayName() ?? $u->name,
+                'name' => $u->label(),
                 'avatar' => $u->person?->avatarUrl(),
                 'person_id' => $u->person_id,
             ])->values(),

@@ -20,13 +20,16 @@ class AddPersonRequest extends FormRequest
     {
         return [
             'first_name' => ['required', 'string', 'max:80'],
+            'middle_name' => ['nullable', 'string', 'max:80'],
             'last_name' => ['nullable', 'string', 'max:80'],
             'nickname' => ['nullable', 'string', 'max:80'],
+            'name_note' => ['nullable', 'string', 'max:40'],
             'maiden_name' => ['nullable', 'string', 'max:80'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('people', 'email'), Rule::unique('users', 'email')],
             'phone' => ['nullable', 'string', 'max:40'],
             'birth_date' => ['nullable', 'date', 'before:tomorrow'],
             'deceased' => ['boolean'],
+            'death_year' => ['nullable', 'integer', 'min:1500', 'max:'.now()->year],
             'household' => ['required', Rule::in(['none', 'existing', 'new'])],
             'household_id' => ['nullable', 'required_if:household,existing', 'integer', 'exists:households,id'],
             'household_name' => ['nullable', 'required_if:household,new', 'string', 'max:120'],

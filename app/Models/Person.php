@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SharedNames;
 use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * ({@see User}) is optional and sits on top.
  */
 #[Fillable([
-    'first_name', 'last_name', 'nickname', 'maiden_name', 'birth_date', 'death_date',
+    'first_name', 'middle_name', 'last_name', 'nickname', 'name_note', 'maiden_name', 'birth_date', 'death_date', 'death_year',
     'deceased', 'email', 'phone', 'bio', 'avatar_path', 'household_id', 'created_by',
 ])]
 class Person extends Model
@@ -37,6 +38,12 @@ class Person extends Model
             'death_date' => 'date',
             'deceased' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => app(SharedNames::class)->forget());
+        static::deleted(fn () => app(SharedNames::class)->forget());
     }
 
     /** @return BelongsTo<Household, $this> */
@@ -95,6 +102,37 @@ class Person extends Model
     /** "Bob Millet", or "Bobby Millet" when he goes by a nickname. */
     public function displayName(): string
     {
-        return trim(($this->nickname ?: $this->first_name).' '.$this->last_name);
+        return self::shownName($this->first_name, $this->nickname, $this->last_name);
+    }
+
+    public static function shownName(?string $first, ?string $nickname, ?string $last): string
+    {
+        return trim(($nickname ?: $first).' '.$last);
+    }
+
+    /** What to call them in a sentence: "Bill Patrick", never cut at the space. */
+    public function shortName(): string
+    {
+        return (string) ($this->nickname ?: $this->first_name);
+    }
+
+    /** "William Patrick Millet": the name in full, whatever they go by. */
+    public function fullName(): string
+    {
+        return collect([$this->first_name, $this->middle_name, $this->last_name])->filter()->join(' ');
+    }
+
+    public function sharesName(): bool
+    {
+        return app(SharedNames::class)->has($this);
+    }
+
+    /**
+     * The name as others read it: "Chris Millet", or "Chris Millet (Jeff's son)"
+     * while someone else here goes by the same name.
+     */
+    public function label(): string
+    {
+        return $this->displayName().($this->name_note && $this->sharesName() ? " ({$this->name_note})" : '');
     }
 }

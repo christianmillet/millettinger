@@ -36,6 +36,12 @@ class User extends Authenticatable
         return $this->belongsTo(Person::class);
     }
 
+    /** Their name as others read it, told apart from anyone who shares it. */
+    public function label(): string
+    {
+        return $this->person?->label() ?? $this->name;
+    }
+
     /** A member who has finished joining; until then an emailed link is their only way in. */
     public function hasPassword(): bool
     {

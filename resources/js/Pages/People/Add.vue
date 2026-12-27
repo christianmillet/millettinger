@@ -16,7 +16,7 @@ const props = defineProps({
 })
 
 const blank = () => ({
-    first_name: '', last_name: '', nickname: '', maiden_name: '', email: '', phone: '', birth_date: '', deceased: false,
+    first_name: '', middle_name: '', last_name: '', nickname: '', name_note: '', maiden_name: '', email: '', phone: '', birth_date: '', deceased: false, death_year: '',
     household: props.households.length ? 'existing' : 'new', household_id: '', household_name: '', city: '', state: '',
     relative_id: '', relation: 'child', also: [], tribes: [], login: true, send_link: false,
 })
@@ -50,13 +50,18 @@ const shownTribes = computed(() => props.tribes.filter((t) => t.name.toLowerCase
                     <h2 class="font-semibold text-gray-900">Who</h2>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         <label class="text-sm">First name <input v-model="form.first_name" required :class="field" /></label>
+                        <label class="text-sm">Middle name <input v-model="form.middle_name" :class="field" placeholder="Optional" /></label>
                         <label class="text-sm">Last name <input v-model="form.last_name" :class="field" /></label>
                         <label class="text-sm">Goes by <input v-model="form.nickname" :class="field" placeholder="Optional" /></label>
                         <label class="text-sm">Maiden name <input v-model="form.maiden_name" :class="field" placeholder="Optional" /></label>
+                        <label class="text-sm">Tell apart by <input v-model="form.name_note" maxlength="40" :class="field" placeholder="Jeff’s son, the elder…" />
+                            <span class="mt-1 block text-xs text-gray-500">Shown beside the name only when two people share it.</span>
+                        </label>
                         <label class="text-sm">Email <input v-model="form.email" type="email" :class="field" placeholder="Needed to sign in" /></label>
                         <label class="text-sm">Phone <input v-model="form.phone" :class="field" /></label>
                         <label class="text-sm">Birthday <input v-model="form.birth_date" type="date" :class="field" /></label>
                         <label class="flex items-end gap-2 pb-2 text-sm"><input v-model="form.deceased" type="checkbox" /> Remembered (has passed away)</label>
+                        <label v-if="form.deceased" class="text-sm">Year they died <input v-model="form.death_year" type="number" min="1500" :max="new Date().getFullYear()" :class="field" placeholder="If known" /></label>
                     </div>
                 </section>
 

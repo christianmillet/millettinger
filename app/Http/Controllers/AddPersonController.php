@@ -36,11 +36,11 @@ class AddPersonController extends Controller
                 ->map(fn (Household $h) => ['id' => $h->id, 'name' => $h->name, 'size' => $h->members_count,
                     'place' => collect([$h->city, $h->state])->filter()->join(', ')]),
             'people' => Person::query()->orderBy('last_name')->orderBy('first_name')->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'household_id' => $p->household_id]),
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label(), 'household_id' => $p->household_id]),
             'tribes' => Tribe::query()->orderBy('name')->get(['id', 'name']),
             'relations' => collect(Family::RELATIONS)->map(fn (string $r) => ['value' => $r, 'label' => ucfirst(Family::SINGULAR[$r])])->values(),
             'recent' => Person::query()->latest('id')->limit(8)->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName()]),
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label()]),
         ]);
     }
 
@@ -70,8 +70,9 @@ class AddPersonController extends Controller
             };
 
             $person = Person::create([
-                ...collect($data)->only(['first_name', 'last_name', 'nickname', 'maiden_name', 'email', 'phone', 'birth_date'])->all(),
+                ...collect($data)->only(['first_name', 'middle_name', 'last_name', 'nickname', 'name_note', 'maiden_name', 'email', 'phone', 'birth_date'])->all(),
                 'deceased' => (bool) ($data['deceased'] ?? false),
+                'death_year' => ($data['deceased'] ?? false) ? ($data['death_year'] ?? null) : null,
                 'household_id' => $householdId,
                 'created_by' => $request->user()->id,
             ]);
@@ -97,6 +98,9 @@ class AddPersonController extends Controller
             return $person;
         });
 
-        return to_route('people.add')->with('status', $person->displayName().' is on the site.'.($sent ? ' A welcome email is on its way to them.' : ''));
+        $alike = $person->sharesName() && ! $person->name_note
+            ? ' Someone else here goes by that name too; a "Tell apart by" note on their page will show who is who.' : '';
+
+        return to_route('people.add')->with('status', $person->label().' is on the site.'.$alike.($sent ? ' A welcome email is on its way to them.' : ''));
     }
 }

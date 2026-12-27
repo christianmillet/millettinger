@@ -46,7 +46,7 @@ class AlbumController extends Controller
 
         $chapters = $event->chapters()->with(['comments.user.person'])->get();
         $going = Rsvp::query()->with('person')->where('event_id', $event->id)->where('status', RsvpStatus::Yes->value)->get()
-            ->sortBy(fn (Rsvp $r) => $r->person->displayName())->values();
+            ->sortBy(fn (Rsvp $r) => $r->person->label())->values();
         $shown = $photos->reject(fn (Photo $p) => $p->isHidden());
 
         return Inertia::render('Events/Album', [
@@ -68,14 +68,14 @@ class AlbumController extends Controller
             ]),
             'loved' => $this->loved($shown),
             'life' => [
-                'faces' => $going->take(14)->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->displayName(), 'avatar' => $r->person->avatarUrl()]),
+                'faces' => $going->take(14)->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->label(), 'avatar' => $r->person->avatarUrl()]),
                 'going' => $going->count(),
                 'photos' => $shown->count(),
                 'hearts' => (int) $shown->sum('hearts_count'),
                 'comments' => (int) $shown->sum('comments_count') + $chapters->sum(fn (Chapter $c) => $c->comments->count()),
             ],
             'tagPeople' => Rsvp::query()->with('person')->where('event_id', $event->id)->get()
-                ->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->displayName()])->sortBy('name')->values(),
+                ->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->label()])->sortBy('name')->values(),
             'canManage' => $canManage,
             'open' => $request->integer('photo') ?: null,
         ]);

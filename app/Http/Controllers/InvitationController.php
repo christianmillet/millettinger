@@ -36,7 +36,7 @@ class InvitationController extends Controller
             $guest = $person->user;
 
             if (! $guest && blank($person->email)) {
-                $noEmail[] = $person->displayName();
+                $noEmail[] = $person->label();
 
                 continue;
             }

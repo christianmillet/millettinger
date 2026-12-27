@@ -21,7 +21,7 @@ class FamilyController extends Controller
         $search = trim($request->string('q')->toString());
         $person = fn (Person $p) => [
             'id' => $p->id,
-            'name' => $p->displayName(),
+            'name' => $p->label(),
             'avatar' => $p->avatarUrl(),
             'deceased' => $p->deceased,
             'born' => $p->birth_date?->year,
