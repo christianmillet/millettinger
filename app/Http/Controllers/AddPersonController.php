@@ -20,7 +20,7 @@ use Inertia\Response;
 /**
  * How hosts and admins put the family on the site: one person at a time,
  * into a household (new or existing), linked to a relative, placed in tribes,
- * and, when they have an email, given a login and a sign-in link.
+ * and, when they have an email, given a login and a welcome email.
  */
 class AddPersonController extends Controller
 {
@@ -71,7 +71,7 @@ class AddPersonController extends Controller
             if (($data['login'] ?? false) && $person->email && ! $person->deceased) {
                 $user = User::create(['name' => $person->displayName(), 'email' => $person->email, 'person_id' => $person->id, 'role' => Role::Member]);
                 if ($data['send_link'] ?? false) {
-                    Mail::to($user->email)->send(new SignInLink($user));
+                    Mail::to($user->email)->send(new SignInLink($user, SignInLink::JOIN));
                     $sent = true;
                 }
             }
@@ -79,6 +79,6 @@ class AddPersonController extends Controller
             return $person;
         });
 
-        return to_route('people.add')->with('status', $person->displayName().' is on the site.'.($sent ? ' A sign-in link is on its way to them.' : ''));
+        return to_route('people.add')->with('status', $person->displayName().' is on the site.'.($sent ? ' A welcome email is on its way to them.' : ''));
     }
 }

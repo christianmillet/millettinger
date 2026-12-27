@@ -36,6 +36,12 @@ class User extends Authenticatable
         return $this->belongsTo(Person::class);
     }
 
+    /** A member who has finished joining; until then an emailed link is their only way in. */
+    public function hasPassword(): bool
+    {
+        return filled($this->password);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;

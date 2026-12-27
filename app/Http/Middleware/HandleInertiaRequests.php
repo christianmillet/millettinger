@@ -32,6 +32,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'person_id' => $user->person_id,
                     'role' => $user->role->value,
+                    'has_password' => $user->hasPassword(),
                     'can_host' => $user->canHost(),
                     // Photos the image filter is holding for a host to look at.
                     'to_review' => $user->canHost() ? Photo::query()->where('screening', Screening::Held->value)->count() : 0,

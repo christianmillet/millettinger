@@ -37,6 +37,12 @@ class UserFactory extends Factory
         });
     }
 
+    /** Someone who has finished joining. The password is "maple-street". */
+    public function withPassword(): static
+    {
+        return $this->state(fn () => ['password' => 'maple-street']);
+    }
+
     public function host(): static
     {
         return $this->state(fn () => ['role' => Role::Host]);
