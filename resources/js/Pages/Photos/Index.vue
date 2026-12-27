@@ -32,21 +32,21 @@ const more = () => router.get(nextUrl.value, {}, {
 })
 
 const heading = computed(() => props.album?.title || (props.filter === 'family' ? 'Family photos' : 'Photos'))
-const chip = (active) => ['shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition', active ? 'bg-blue-900 text-white' : 'bg-white text-gray-700 ring-1 ring-gray-200 hover:ring-blue-300']
+const chip = (active) => ['shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition', active ? 'bg-sage-900 text-white' : 'bg-white text-gray-700 ring-1 ring-gray-200 hover:ring-sage-300']
 </script>
 
 <template>
     <AppLayout :title="heading">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p v-if="album" class="text-sm"><Link :href="route('photos')" class="text-blue-900 hover:text-blue-700">Photos</Link> › album</p>
+                <p v-if="album" class="text-sm"><Link :href="route('photos')" class="text-sage-900 hover:text-sage-700">Photos</Link> › album</p>
                 <h1 class="text-3xl font-bold tracking-tight text-gray-900">{{ heading }}</h1>
                 <p class="mt-1 text-gray-500">
-                    <template v-if="album">{{ shortDate(album.date) }} · {{ photos.total }} {{ photos.total === 1 ? 'item' : 'items' }} · <Link :href="route('events.show', album.id)" class="text-blue-900 hover:text-blue-700">the event page →</Link></template>
+                    <template v-if="album">{{ shortDate(album.date) }} · {{ photos.total }} {{ photos.total === 1 ? 'item' : 'items' }} · <Link :href="route('events.show', album.id)" class="text-sage-900 hover:text-sage-700">the event page →</Link></template>
                     <template v-else>Every picture and clip from every gathering you were invited to, in one place.</template>
                 </p>
             </div>
-            <button type="button" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800" @click="adding = !adding">Add photos</button>
+            <button type="button" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700" @click="adding = !adding">Add photos</button>
         </div>
 
         <PhotoUploader v-if="adding" class="mt-6" :event-id="album?.id ?? null" :events="uploadTo" :people="people" @done="adding = false" />
@@ -59,7 +59,7 @@ const chip = (active) => ['shrink-0 rounded-full px-3 py-1.5 text-sm font-medium
                     <div class="grid aspect-square grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-xl bg-gray-200">
                         <img v-for="(src, i) in a.covers" :key="i" :src="src" alt="" loading="lazy" :class="['h-full w-full object-cover', a.covers.length === 1 ? 'col-span-2 row-span-2' : '']" />
                     </div>
-                    <p class="mt-2 truncate text-sm font-semibold text-gray-900 group-hover:text-blue-900">{{ a.title }}</p>
+                    <p class="mt-2 truncate text-sm font-semibold text-gray-900 group-hover:text-sage-900">{{ a.title }}</p>
                     <p class="text-xs text-gray-500">{{ shortDate(a.date) }} · {{ a.count }}</p>
                 </Link>
             </div>
@@ -76,7 +76,7 @@ const chip = (active) => ['shrink-0 rounded-full px-3 py-1.5 text-sm font-medium
                 <figure v-for="v in clips" :key="v.id">
                     <video :src="v.src" controls preload="metadata" playsinline class="aspect-video w-full rounded-lg bg-black"></video>
                     <figcaption class="mt-1 text-xs text-gray-500">
-                        <Link :href="route('photos.show', v.id)" class="hover:text-blue-900">{{ v.caption || 'Clip' }}</Link>
+                        <Link :href="route('photos.show', v.id)" class="hover:text-sage-900">{{ v.caption || 'Clip' }}</Link>
                     </figcaption>
                 </figure>
             </div>
@@ -86,7 +86,7 @@ const chip = (active) => ['shrink-0 rounded-full px-3 py-1.5 text-sm font-medium
             <PhotoMosaic v-if="stills.length" :photos="stills" @open="viewing = $event" />
             <p v-else-if="!clips.length" class="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">No photos here yet. Be the first to add some.</p>
             <div v-if="nextUrl" class="mt-6 text-center">
-                <button type="button" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-blue-900 hover:border-blue-200" @click="more">Show more</button>
+                <button type="button" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-sage-900 hover:border-sage-200" @click="more">Show more</button>
             </div>
         </section>
 

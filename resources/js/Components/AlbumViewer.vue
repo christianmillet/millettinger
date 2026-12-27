@@ -201,10 +201,10 @@ const commentCount = (n) => emit('changed', { id: info.value.id, comments: n })
             <!-- Who, when, the hearts and the talk -->
             <aside class="w-full shrink-0 border-t border-white/10 bg-neutral-900 lg:h-full lg:w-[400px] lg:overflow-y-auto lg:border-l lg:border-t-0">
                 <div class="space-y-6 p-5 lg:pt-16">
-                    <div v-if="info?.hidden" class="rounded-lg bg-amber-400/15 px-3 py-2.5 text-sm text-amber-100">
+                    <div v-if="info?.hidden" class="rounded-lg bg-gold-400/15 px-3 py-2.5 text-sm text-gold-100">
                         <template v-if="info.hidden_by_me">You hid this photo. Only you, whoever added it and the hosts can see it.</template>
                         <template v-else>Someone in this photo hid it. Only you, them and the hosts can still see it.</template>
-                        <button v-if="info.can.unhide" type="button" class="mt-2 block cursor-pointer font-semibold text-amber-50 underline" @click="unhide">Show it in the album again</button>
+                        <button v-if="info.can.unhide" type="button" class="mt-2 block cursor-pointer font-semibold text-gold-50 underline" @click="unhide">Show it in the album again</button>
                     </div>
 
                     <p v-if="photo.caption" class="text-lg leading-snug">{{ photo.caption }}</p>

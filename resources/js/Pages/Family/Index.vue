@@ -35,8 +35,8 @@ const living = computed(() => props.people.filter((p) => !p.deceased))
                 <p class="mt-1 text-gray-500">{{ people.length }} people across {{ households.length }} households, and the tribes that hold them.</p>
             </div>
             <div class="flex gap-2">
-                <Link v-if="canAdd" :href="route('people.add')" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-blue-900 hover:border-blue-200">Add people</Link>
-                <Link v-if="me" :href="route('people.tree', me)" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">My family tree</Link>
+                <Link v-if="canAdd" :href="route('people.add')" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-sage-900 hover:border-sage-200">Add people</Link>
+                <Link v-if="me" :href="route('people.tree', me)" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700">My family tree</Link>
             </div>
         </div>
 
@@ -48,7 +48,7 @@ const living = computed(() => props.people.filter((p) => !p.deceased))
             <div class="grid grid-cols-3 gap-5 sm:grid-cols-6 lg:grid-cols-10">
                 <Link v-for="p in (search ? people : living)" :key="p.id" :href="route('people.show', p.id)" class="group flex flex-col items-center text-center">
                     <Avatar :name="p.name" :src="p.avatar" size="h-14 w-14 text-lg" />
-                    <span class="mt-1.5 line-clamp-2 text-xs font-medium text-gray-900 group-hover:text-blue-900">{{ p.name }}</span>
+                    <span class="mt-1.5 line-clamp-2 text-xs font-medium text-gray-900 group-hover:text-sage-900">{{ p.name }}</span>
                     <span v-if="p.deceased" class="text-[11px] text-gray-400">Remembered</span>
                 </Link>
             </div>
@@ -59,10 +59,10 @@ const living = computed(() => props.people.filter((p) => !p.deceased))
         <section v-if="tribes.length && !search" class="mt-12">
             <div class="flex items-end justify-between">
                 <h2 class="text-2xl font-bold tracking-tight text-gray-900">Tribes</h2>
-                <Link :href="route('tribes')" class="text-sm font-medium text-blue-900 hover:text-blue-700">All tribes →</Link>
+                <Link :href="route('tribes')" class="text-sm font-medium text-sage-900 hover:text-sage-700">All tribes →</Link>
             </div>
             <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Link v-for="t in topTribes" :key="t.id" :href="route('tribes.show', t.slug)" class="rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-300">
+                <Link v-for="t in topTribes" :key="t.id" :href="route('tribes.show', t.slug)" class="rounded-xl border border-gray-200 bg-white p-4 hover:border-sage-300">
                     <p class="font-semibold text-gray-900">{{ t.name }}</p>
                     <p class="text-sm text-gray-500">{{ t.count }} people · {{ tribes.filter((c) => c.parent_id === t.id).length }} inside</p>
                 </Link>
@@ -78,7 +78,7 @@ const living = computed(() => props.people.filter((p) => !p.deceased))
                     <p v-if="h.place" class="text-sm text-gray-500">{{ h.place }}</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <Link v-for="m in h.members" :key="m.id" :href="route('people.show', m.id)"
-                              class="flex items-center gap-2 rounded-full border border-gray-200 py-1 pl-1 pr-3 text-sm hover:border-blue-200">
+                              class="flex items-center gap-2 rounded-full border border-gray-200 py-1 pl-1 pr-3 text-sm hover:border-sage-200">
                             <Avatar :name="m.name" :src="m.avatar" size="h-7 w-7 text-xs" />{{ m.name }}
                         </Link>
                     </div>

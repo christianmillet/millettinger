@@ -50,7 +50,7 @@ const lines = computed(() => {
     return [...all.filter((link) => !link.lit), ...all.filter((link) => link.lit)]
 })
 
-const strokeClass = (link) => (link.lit ? 'stroke-blue-900' : link.inferred ? 'stroke-blue-300' : 'stroke-gray-300')
+const strokeClass = (link) => (link.lit ? 'stroke-sage-900' : link.inferred ? 'stroke-sage-300' : 'stroke-gray-300')
 const dashOf = (link) => (link.dotted ? '3 4' : link.inferred ? '6 4' : undefined)
 
 const tip = computed(() => {
@@ -124,7 +124,7 @@ watch(() => props.graph, () => {
             </div>
 
             <div v-if="tip" :id="tipId" role="tooltip" :style="tip"
-                 class="pointer-events-none absolute z-10 whitespace-nowrap rounded-md bg-blue-900 px-2 py-1 text-[11px] font-medium text-white shadow-sm">
+                 class="pointer-events-none absolute z-10 whitespace-nowrap rounded-md bg-sage-900 px-2 py-1 text-[11px] font-medium text-white shadow-sm">
                 {{ sentence }}
             </div>
         </div>

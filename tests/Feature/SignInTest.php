@@ -44,3 +44,10 @@ it('refuses an expired link', function () {
 it('sends guests to sign in', function () {
     $this->get(route('home'))->assertRedirect(route('login'));
 });
+
+it('puts the Frambly logo at the top of the email', function () {
+    $html = (new SignInLink(User::factory()->create()))->render();
+
+    expect($html)->toContain(asset('images/frambly-logo.png'))
+        ->and(public_path('images/frambly-logo.png'))->toBeFile();
+});

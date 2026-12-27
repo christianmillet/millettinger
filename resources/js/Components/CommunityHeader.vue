@@ -22,10 +22,10 @@ const myPage = computed(() => (user.value?.person_id ? route('people.show', user
 const onMyPage = computed(() => !!user.value?.person_id && starts(`/people/${user.value.person_id}`))
 const initial = computed(() => (user.value?.name || '?').charAt(0).toUpperCase())
 
-const navClass = (active) => ['text-sm', active ? 'font-medium text-blue-900' : 'text-gray-500 hover:text-blue-900']
+const navClass = (active) => ['text-sm', active ? 'font-medium text-sage-900' : 'text-gray-500 hover:text-sage-900']
 const stackedClass = (active) => [
     'block border-l-4 py-2.5 pl-3 pr-4 text-base',
-    active ? 'border-blue-900 bg-blue-50 font-medium text-blue-900' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-blue-900',
+    active ? 'border-sage-900 bg-sage-50 font-medium text-sage-900' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-sage-900',
 ]
 </script>
 
@@ -33,25 +33,25 @@ const stackedClass = (active) => [
     <header class="border-b border-gray-200 bg-white">
         <div class="page-frame flex items-center gap-4 py-3">
             <Link :href="route('home')" class="flex shrink-0 items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-900 font-serif text-lg font-semibold text-white">M</span>
-                <span class="hidden text-lg font-semibold tracking-tight text-blue-900 sm:inline">{{ $page.props.appName }}</span>
+                <img src="/images/frambly-mark.svg" alt="Frambly" width="57" height="40" class="h-10 w-auto" />
+                <img src="/images/frambly-wordmark.svg" alt="" width="128" height="22" class="mt-1 hidden h-[22px] w-auto sm:block" />
             </Link>
 
             <nav v-if="user" class="ml-auto flex items-center gap-5">
                 <Link v-for="s in sections" :key="s.name" :href="s.href" :class="[...navClass(s.active), 'hidden md:inline']">{{ s.name }}</Link>
                 <Link v-if="myPage" :href="myPage" :class="[...navClass(onMyPage), 'hidden md:inline']">My page</Link>
                 <Link v-if="user.can_host" :href="route('events.create')"
-                      class="hidden rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 md:inline">New event</Link>
+                      class="hidden rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700 md:inline">New event</Link>
 
                 <Link v-if="user.to_review" :href="route('review')" title="Photos the image filter is holding for a host"
-                      class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-200">{{ user.to_review }} to review</Link>
+                      class="rounded-full bg-gold-100 px-2.5 py-1 text-xs font-semibold text-gold-900 hover:bg-gold-200">{{ user.to_review }} to review</Link>
 
                 <span class="hidden h-4 w-px bg-gray-200 md:block" aria-hidden="true" />
 
                 <Dropdown align="right" width="48">
                     <template #trigger>
                         <button type="button" aria-label="Account menu"
-                                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-sand-200 text-sm font-semibold text-sand-800 hover:ring-2 hover:ring-blue-200">
+                                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-sand-200 text-sm font-semibold text-sand-800 hover:ring-2 hover:ring-sage-200">
                             {{ initial }}
                         </button>
                     </template>

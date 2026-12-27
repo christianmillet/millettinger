@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3'
 
 // The head of one chapter (from TrojanConnect): the title with its count, a
 // line saying what the chapter holds, and the way to the rest. Anything in the `aside` slot (a rail's arrows) sits before
-// that link. On a navy band the type goes white.
+// that link. On the dark sage band the type goes white.
 defineProps({
     title: { type: String, required: true },
     count: { type: Number, default: 0 },
@@ -31,7 +31,7 @@ defineProps({
             <slot name="aside" />
             <Link v-if="href" :href="href"
                   :class="['rounded-lg border px-3 py-1.5 text-sm font-medium transition',
-                           dark ? 'border-white/30 text-white hover:bg-white/10' : 'border-gray-200 bg-white text-blue-900 hover:border-blue-200 hover:bg-blue-50']">
+                           dark ? 'border-white/30 text-white hover:bg-white/10' : 'border-gray-200 bg-white text-sage-900 hover:border-sage-200 hover:bg-sage-50']">
                 {{ cta || `See all${count ? ` ${count.toLocaleString('en-US')}` : ''} →` }}
             </Link>
         </div>

@@ -38,7 +38,7 @@ const length = (seconds) => {
     <div ref="box" class="w-full">
         <div v-for="(row, r) in rows" :key="r" class="flex" :style="{ gap: `${gap}px`, marginTop: r ? `${gap}px` : 0 }">
             <button v-for="t in row.tiles" :key="t.item.id" type="button"
-                    class="group relative shrink-0 cursor-zoom-in overflow-hidden bg-gradient-to-br from-stone-200 to-stone-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
+                    class="group relative shrink-0 cursor-zoom-in overflow-hidden bg-gradient-to-br from-stone-200 to-stone-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-900 focus-visible:ring-offset-2"
                     :style="{ width: `${t.width}px`, height: `${row.height}px` }"
                     :aria-label="t.item.caption || (t.item.kind === 'video' ? 'Video clip' : 'Photo')"
                     @click="emit('open', t.item)">

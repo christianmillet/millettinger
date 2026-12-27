@@ -54,9 +54,9 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
 <template>
     <AppLayout :title="tribe.name" :framed="false">
         <!-- Hero: the tribe's picture, where it sits, how many. -->
-        <section class="relative isolate overflow-hidden bg-blue-950 text-white">
+        <section class="relative isolate overflow-hidden bg-sage-950 text-white">
             <img v-if="tribe.cover" :src="tribe.cover" alt="" class="absolute inset-0 h-full w-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-b from-blue-950/40 to-blue-950/90" aria-hidden="true"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-sage-950/40 to-sage-950/90" aria-hidden="true"></div>
             <div class="page-frame relative py-12 sm:py-16">
                 <nav class="flex flex-wrap items-center gap-1.5 text-sm text-white/70" aria-label="Tribe">
                     <Link :href="route('tribes')" class="hover:text-white">Tribes</Link>
@@ -90,13 +90,13 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                 </select>
                 <p class="text-xs text-gray-500">Hold Ctrl or ⌘ to pick several. People in a smaller tribe already count here.</p>
                 <label class="flex items-center gap-2 text-sm"><input v-model="addPeople.steward" type="checkbox" /> Make them stewards (they can shape this tribe)</label>
-                <button :disabled="addPeople.processing || !addPeople.people.length" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Add</button>
+                <button :disabled="addPeople.processing || !addPeople.people.length" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Add</button>
             </form>
             <form v-else-if="panel === 'sub'" class="grid gap-3 rounded-xl bg-white p-5 ring-1 ring-gray-200 sm:grid-cols-[1fr_2fr_auto]" @submit.prevent="saveSub">
                 <p class="font-semibold text-gray-900 sm:col-span-3">A smaller tribe inside {{ tribe.name }}</p>
                 <input v-model="subTribe.name" required placeholder="Name" class="rounded-lg border-gray-300 text-sm" />
                 <input v-model="subTribe.description" placeholder="Who's in it, in a line" class="rounded-lg border-gray-300 text-sm" />
-                <button :disabled="subTribe.processing" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white">Start it</button>
+                <button :disabled="subTribe.processing" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white">Start it</button>
             </form>
             <form v-else-if="panel === 'related'" class="grid gap-3 rounded-xl bg-white p-5 ring-1 ring-gray-200 sm:grid-cols-[1fr_2fr_auto]" @submit.prevent="saveRelate">
                 <p class="font-semibold text-gray-900 sm:col-span-3">Related, not inside: like in-laws, or friends who are family</p>
@@ -105,7 +105,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                     <option v-for="t in otherTribes" :key="t.id" :value="t.id">{{ t.name }}</option>
                 </select>
                 <input v-model="relate.note" placeholder="How they're related (optional)" class="rounded-lg border-gray-300 text-sm" />
-                <button :disabled="relate.processing" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white">Link</button>
+                <button :disabled="relate.processing" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white">Link</button>
             </form>
             <form v-else-if="panel === 'edit'" class="grid gap-3 rounded-xl bg-white p-5 ring-1 ring-gray-200 sm:grid-cols-2" @submit.prevent="saveEdit">
                 <label class="text-sm">Name <input v-model="edit.name" required class="mt-1 w-full rounded-lg border-gray-300 text-sm" /></label>
@@ -117,7 +117,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                 </label>
                 <label class="text-sm sm:col-span-2">About <textarea v-model="edit.description" rows="2" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></textarea></label>
                 <label class="text-sm">Cover picture <input type="file" accept="image/*" class="mt-1 block text-sm" @change="edit.cover = $event.target.files[0]" /></label>
-                <div class="flex items-end justify-end"><button :disabled="edit.processing" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white">Save</button></div>
+                <div class="flex items-end justify-end"><button :disabled="edit.processing" class="rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white">Save</button></div>
                 <p v-for="(e, k) in edit.errors" :key="k" class="text-sm text-red-600 sm:col-span-2">{{ e }}</p>
             </form>
         </div>
@@ -128,7 +128,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                 <div v-if="tribe.children.length">
                     <ChapterHead :title="`Inside ${tribe.name}`" :count="tribe.children.length" line="Smaller tribes. Their people count here too." />
                     <div class="mt-5 grid gap-3 sm:grid-cols-2">
-                        <Link v-for="c in tribe.children" :key="c.id" :href="route('tribes.show', c.slug)" class="rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-300">
+                        <Link v-for="c in tribe.children" :key="c.id" :href="route('tribes.show', c.slug)" class="rounded-xl border border-gray-200 bg-white p-4 hover:border-sage-300">
                             <p class="font-semibold text-gray-900">{{ c.name }}</p>
                             <p class="text-sm text-gray-500">{{ c.count }} {{ c.count === 1 ? 'person' : 'people' }}</p>
                         </Link>
@@ -139,7 +139,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                     <ul class="mt-5 space-y-2">
                         <li v-for="r in tribe.related" :key="r.id" class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
                             <Link :href="route('tribes.show', r.slug)" class="flex-1">
-                                <span class="block font-semibold text-gray-900 hover:text-blue-900">{{ r.name }}</span>
+                                <span class="block font-semibold text-gray-900 hover:text-sage-900">{{ r.name }}</span>
                                 <span v-if="r.note" class="text-sm text-gray-500">{{ r.note }}</span>
                             </Link>
                             <button v-if="canManage" type="button" class="text-xs text-gray-400 hover:text-red-600" @click="unrelate(r)">Unlink</button>
@@ -156,10 +156,10 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                 <div v-for="p in living" :key="p.id" class="group relative flex flex-col items-center text-center">
                     <Link :href="route('people.show', p.id)" class="flex flex-col items-center">
                         <Avatar :name="p.name" :src="p.avatar" size="h-16 w-16 text-xl" />
-                        <span class="mt-2 line-clamp-2 text-xs font-medium text-gray-900 group-hover:text-blue-900">{{ p.name }}</span>
+                        <span class="mt-2 line-clamp-2 text-xs font-medium text-gray-900 group-hover:text-sage-900">{{ p.name }}</span>
                     </Link>
                     <span v-if="p.sub.length" class="text-[11px] text-sand-600">{{ p.sub[0] }}</span>
-                    <span v-if="p.steward" class="text-[11px] font-semibold text-blue-900">Steward</span>
+                    <span v-if="p.steward" class="text-[11px] font-semibold text-sage-900">Steward</span>
                     <button v-if="canManage && tribe.own_members.includes(p.id)" type="button" title="Remove from this tribe"
                             class="absolute right-2 top-0 hidden h-5 w-5 items-center justify-center rounded-full bg-white text-xs text-gray-400 ring-1 ring-gray-200 hover:text-red-600 group-hover:flex"
                             @click="removePerson(p)">×</button>
@@ -168,7 +168,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
             <div v-if="remembered.length" class="mt-8">
                 <p class="text-xs font-semibold uppercase tracking-wide text-sand-600">Remembered</p>
                 <p class="mt-2 text-sm text-gray-600">
-                    <template v-for="(p, i) in remembered" :key="p.id"><Link :href="route('people.show', p.id)" class="hover:text-blue-900">{{ p.name }}</Link><span v-if="i < remembered.length - 1">, </span></template>
+                    <template v-for="(p, i) in remembered" :key="p.id"><Link :href="route('people.show', p.id)" class="hover:text-sage-900">{{ p.name }}</Link><span v-if="i < remembered.length - 1">, </span></template>
                 </p>
             </div>
         </Band>
@@ -184,7 +184,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
                 <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-900">Been there</h3>
                 <ul class="mt-3 divide-y divide-gray-100">
                     <li v-for="e in past" :key="e.id">
-                        <Link :href="route('events.show', e.id)" class="flex items-center justify-between gap-4 py-2.5 text-sm hover:text-blue-900">
+                        <Link :href="route('events.show', e.id)" class="flex items-center justify-between gap-4 py-2.5 text-sm hover:text-sage-900">
                             <span class="font-medium text-gray-900">{{ e.title }}</span>
                             <span class="text-gray-500">{{ shortDate(e.starts_at) }}</span>
                         </Link>
@@ -194,7 +194,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
         </Band>
 
         <!-- Photos -->
-        <Band v-if="photos.length" tone="navy" title="Photos">
+        <Band v-if="photos.length" tone="sage" title="Photos">
             <ChapterHead title="Photos" :count="photos.length" line="Pictures of this tribe's people, and the ones they've shared." :href="route('photos')" cta="All photos →" dark />
             <PhotoMosaic :photos="photos" class="mt-6" @open="viewing = $event" />
         </Band>
@@ -204,7 +204,7 @@ const tool = 'rounded-lg border border-white/30 px-3 py-1.5 text-sm font-medium 
             <ChapterHead title="Birthdays coming up" line="The next 60 days." />
             <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <li v-for="b in birthdays" :key="b.id">
-                    <Link :href="route('people.show', b.id)" class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-gray-200 hover:ring-blue-300">
+                    <Link :href="route('people.show', b.id)" class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-gray-200 hover:ring-sage-300">
                         <Avatar :name="b.name" :src="b.avatar" size="h-10 w-10 text-sm" />
                         <span class="flex-1">
                             <span class="block font-medium text-gray-900">{{ b.name }}</span>

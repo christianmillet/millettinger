@@ -108,7 +108,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                        class="absolute inset-0 -z-10 h-full w-full object-cover" />
                 <img v-else :src="event.cover_kind === 'video' ? event.cover_still : event.cover_url" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover" />
             </template>
-            <div v-else class="absolute inset-0 -z-10 bg-gradient-to-br from-blue-950 via-blue-900 to-stone-800" />
+            <div v-else class="absolute inset-0 -z-10 bg-gradient-to-br from-sage-950 via-sage-900 to-stone-800" />
             <div class="absolute inset-0 -z-10 bg-gradient-to-b from-black/10 via-black/25 to-black/80" aria-hidden="true" />
 
             <div class="page-frame w-full pb-12 pt-24 sm:pb-16">
@@ -135,20 +135,20 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
             <div class="page-frame flex items-center gap-3 py-2.5">
                 <div class="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
                     <button v-for="n in navItems" :key="n.key" type="button"
-                            :class="['shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition', active === n.key ? 'bg-blue-900 font-medium text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900']"
+                            :class="['shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition', active === n.key ? 'bg-sage-900 font-medium text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900']"
                             @click="jump(n.key)">{{ n.title }}</button>
                     <span v-if="!navItems.length" class="py-1.5 text-sm text-gray-500">{{ plural(life.photos, 'photo') }} from everyone who was there</span>
                 </div>
                 <div class="relative flex shrink-0 items-center gap-2">
                     <div v-if="sequence.length" class="relative hidden sm:block">
-                        <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-900 hover:bg-blue-50" @click="playing = !playing">▶ Play</button>
+                        <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:bg-sage-50" @click="playing = !playing">▶ Play</button>
                         <div v-if="playing" class="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-sm shadow-lg" @click="playing = false">
                             <Link :href="slideshow()" class="block px-4 py-2 hover:bg-gray-50">The whole album</Link>
                             <Link v-if="lovedPhotos.length" :href="slideshow({ loved: 1 })" class="block px-4 py-2 hover:bg-gray-50">Only the most loved</Link>
                             <Link v-for="c in sections.filter((s) => s.id && s.photos.length)" :key="c.id" :href="slideshow({ chapter: c.id })" class="block truncate px-4 py-2 hover:bg-gray-50">{{ c.title }}</Link>
                         </div>
                     </div>
-                    <button type="button" class="cursor-pointer rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800" @click="showUpload = !showUpload">{{ showUpload ? 'Cancel' : '+ Add' }}<span v-if="!showUpload" class="hidden sm:inline"> yours</span></button>
+                    <button type="button" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-clay-700" @click="showUpload = !showUpload">{{ showUpload ? 'Cancel' : '+ Add' }}<span v-if="!showUpload" class="hidden sm:inline"> yours</span></button>
                 </div>
             </div>
         </nav>
@@ -158,7 +158,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                 <PhotoUploader v-if="showUpload" :event-id="event.id" :people="tagPeople" :chapters="chapters" @done="showUpload = false" />
 
                 <!-- Host: chapters and the cover. -->
-                <section v-if="canManage" class="rounded-2xl border border-blue-200 bg-blue-50/50 p-5">
+                <section v-if="canManage" class="rounded-2xl border border-sage-200 bg-sage-50/50 p-5">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="font-semibold text-gray-900">Tell it in chapters</h2>
@@ -166,7 +166,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                         </div>
                         <div class="flex gap-2">
                             <button v-if="event.cover_photo_id" type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm" @click="resetCover">Use the invitation as the cover</button>
-                            <button type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-900" @click="arranging = !arranging">{{ arranging ? 'Done' : chapters.length ? 'Arrange chapters' : 'Add chapters' }}</button>
+                            <button type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-sage-900" @click="arranging = !arranging">{{ arranging ? 'Done' : chapters.length ? 'Arrange chapters' : 'Add chapters' }}</button>
                         </div>
                     </div>
                     <div v-if="arranging" class="mt-4 space-y-3">
@@ -175,7 +175,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                                 <input v-model="edit.title" type="text" maxlength="120" class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium" />
                                 <textarea v-model="edit.story" rows="2" maxlength="1000" placeholder="A line or two of story" class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm" />
                                 <div class="flex gap-2">
-                                    <button type="submit" class="cursor-pointer rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white">Save</button>
+                                    <button type="submit" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white">Save</button>
                                     <button type="button" class="cursor-pointer px-3 py-1.5 text-sm text-gray-500" @click="editing = null">Cancel</button>
                                 </div>
                             </form>
@@ -196,7 +196,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                             <input v-model="newChapter.title" type="text" maxlength="120" placeholder="New chapter, like “Arrivals” or “The toast”" class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm" />
                             <textarea v-model="newChapter.story" rows="2" maxlength="1000" placeholder="A line of story, like “Grandpa’s toast ran eleven minutes and nobody minded.”" class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm" />
                             <p v-if="newChapter.errors.title" class="text-xs text-red-600">{{ newChapter.errors.title }}</p>
-                            <button type="submit" :disabled="newChapter.processing || !newChapter.title.trim()" class="cursor-pointer rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">Add chapter</button>
+                            <button type="submit" :disabled="newChapter.processing || !newChapter.title.trim()" class="cursor-pointer rounded-lg bg-clay-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">Add chapter</button>
                         </form>
                         <p class="text-xs text-gray-500">Photos people add go in the chapter they pick, or stay unsorted. Move one by opening it.</p>
                     </div>
@@ -228,7 +228,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                 <p v-else class="rounded-xl border border-dashed border-gray-300 bg-white px-5 py-6 text-center text-sm text-gray-500">No photos in this chapter yet.</p>
 
                 <details v-if="s.id" class="group mt-4 max-w-2xl" :open="s.comments.length > 0">
-                    <summary class="cursor-pointer list-none text-sm font-medium text-blue-900 hover:underline">
+                    <summary class="cursor-pointer list-none text-sm font-medium text-sage-900 hover:underline">
                         {{ s.comments.length ? plural(s.comments.reduce((n, c) => n + 1 + c.replies.length, 0), 'comment') + ' on this chapter' : 'Talk about this chapter' }}
                     </summary>
                     <div class="mt-3 rounded-2xl border border-gray-200 bg-white p-4">
@@ -240,7 +240,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
             <div v-if="!sequence.length" class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 <p class="font-serif text-2xl text-gray-800">The album is waiting for its first photo.</p>
                 <p class="mt-2 text-sm text-gray-500">Were you there? Add yours and everyone invited will see them.</p>
-                <button type="button" class="mt-5 cursor-pointer rounded-full bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800" @click="showUpload = true">+ Add photos or clips</button>
+                <button type="button" class="mt-5 cursor-pointer rounded-full bg-clay-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-clay-700" @click="showUpload = true">+ Add photos or clips</button>
             </div>
         </div>
 

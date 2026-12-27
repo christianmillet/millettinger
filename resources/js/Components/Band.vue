@@ -5,7 +5,7 @@ const TONES = {
     white: 'border-t border-gray-200 bg-white',
     sand: 'border-t border-sand-200 bg-sand-50',
     gray: 'border-t border-gray-200 bg-gray-100',
-    navy: 'bg-blue-950 text-white',
+    sage: 'bg-sage-950 text-white',
     page: 'border-t border-gray-200',
 }
 

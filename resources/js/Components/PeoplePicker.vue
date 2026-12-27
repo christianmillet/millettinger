@@ -26,13 +26,13 @@ const toggle = (id) => emit('update:modelValue', props.modelValue.includes(id) ?
 <template>
     <div class="space-y-2">
         <div v-if="chosen.length" class="flex flex-wrap gap-1.5">
-            <button v-for="o in chosen" :key="o.id" type="button" class="cursor-pointer rounded-full border border-blue-900 bg-blue-50 px-2.5 py-0.5 text-xs text-blue-900 hover:bg-blue-100" @click="toggle(o.id)">
+            <button v-for="o in chosen" :key="o.id" type="button" class="cursor-pointer rounded-full border border-sage-900 bg-sage-50 px-2.5 py-0.5 text-xs text-sage-900 hover:bg-sage-100" @click="toggle(o.id)">
                 {{ o.name }} ×
             </button>
         </div>
         <input v-model="q" type="search" :placeholder="placeholder" class="w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm" />
         <div v-if="shown.length" class="flex flex-wrap gap-1.5">
-            <button v-for="o in shown" :key="o.id" type="button" class="cursor-pointer rounded-full border border-gray-200 px-2.5 py-0.5 text-xs text-gray-600 hover:border-blue-300" @click="toggle(o.id)">
+            <button v-for="o in shown" :key="o.id" type="button" class="cursor-pointer rounded-full border border-gray-200 px-2.5 py-0.5 text-xs text-gray-600 hover:border-sage-300" @click="toggle(o.id)">
                 + {{ o.name }}<span v-if="o.household" class="text-gray-400"> · {{ o.household }}</span>
             </button>
         </div>
