@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
+import AlsoFamily from '@/Components/AlsoFamily.vue'
 
 // Putting the family on the site, one person at a time: who they are, where
 // they live, how they're related to someone already here, their tribes, and
@@ -17,7 +18,7 @@ const props = defineProps({
 const blank = () => ({
     first_name: '', last_name: '', nickname: '', maiden_name: '', email: '', phone: '', birth_date: '', deceased: false,
     household: props.households.length ? 'existing' : 'new', household_id: '', household_name: '', city: '', state: '',
-    relative_id: '', relation: 'child', tribes: [], login: true, send_link: false,
+    relative_id: '', relation: 'child', also: [], tribes: [], login: true, send_link: false,
 })
 const form = useForm(blank())
 
@@ -27,7 +28,7 @@ const pickRelative = () => {
     if (r?.household_id && form.household === 'existing' && !form.household_id) form.household_id = r.household_id
 }
 
-const relativeName = computed(() => props.people.find((p) => p.id === Number(form.relative_id))?.name)
+const hintsUrl = computed(() => (form.relative_id ? route('people.add.hints', { relative_id: form.relative_id, relation: form.relation }) : null))
 const save = () => form.post(route('people.add.store'), { preserveScroll: true, onSuccess: () => { form.defaults(blank()); form.reset() } })
 
 const field = 'mt-1 w-full rounded-lg border-gray-300 text-sm'
@@ -73,7 +74,7 @@ const shownTribes = computed(() => props.tribes.filter((t) => t.name.toLowerCase
                             </select>
                         </label>
                     </div>
-                    <p v-if="relativeName" class="mt-2 text-xs text-gray-500">The tree fills in the rest: their parents' other children become siblings, and so on.</p>
+                    <AlsoFamily v-model="form.also" :url="hintsUrl" :who="form.first_name || 'This person'" class="mt-4" />
                     <p v-if="form.errors.relation" class="mt-2 text-sm text-red-600">{{ form.errors.relation }}</p>
                 </section>
 

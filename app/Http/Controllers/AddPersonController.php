@@ -10,10 +10,13 @@ use App\Models\Person;
 use App\Models\Tribe;
 use App\Models\User;
 use App\Support\Family;
+use App\Support\FamilyHints;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,6 +44,19 @@ class AddPersonController extends Controller
         ]);
     }
 
+    /** Who else a new person is probably related to, if they are "the {relation} of {relative}". */
+    public function hints(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->canHost(), 403);
+
+        $data = $request->validate([
+            'relative_id' => ['required', 'integer', 'exists:people,id'],
+            'relation' => ['required', Rule::in(Family::RELATIONS)],
+        ]);
+
+        return response()->json(FamilyHints::through(null, (int) $data['relative_id'], Family::inverse($data['relation'])));
+    }
+
     public function store(AddPersonRequest $request): RedirectResponse
     {
         $data = $request->validated();
@@ -61,7 +77,9 @@ class AddPersonController extends Controller
             ]);
 
             if (! empty($data['relative_id'])) {
+                $offers = FamilyHints::through($person, (int) $data['relative_id'], Family::inverse($data['relation']));
                 Family::link((int) $data['relative_id'], $person->id, $data['relation'], $request->user()->id);
+                FamilyHints::accept($person, $offers, $data['also'] ?? [], $request->user()->id);
             }
 
             if (! empty($data['tribes'])) {
