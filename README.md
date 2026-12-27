@@ -2,8 +2,8 @@
 
 A private site for an extended family and its friends, about **events** and
 **relationships**: a shared calendar with guest lists and household RSVPs, and
-a family tree. It lives at frambly.app; the repository and server
-folder keep the working name, "millettinger".
+a family tree. It lives at frambly.app; the repository keeps
+the working name, "millettinger".
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the product, decisions and phases.
 
