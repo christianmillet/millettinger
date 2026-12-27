@@ -16,6 +16,7 @@ use App\Services\PhotoFilter\HoldForReview;
 use App\Services\PhotoFilter\NoFilter;
 use App\Services\PhotoFilter\PhotoFilter;
 use App\Services\PhotoFilter\Sightengine;
+use App\Support\SharedNames;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(SharedNames::class);
         $this->app->singleton(PhotoFilter::class, fn () => match (config('services.photo_filter.driver')) {
             'sightengine' => new Sightengine(
                 (string) config('services.sightengine.user'),

@@ -356,10 +356,11 @@ test('labels only the rows that have people, the root’s row by name', () => {
 
     const owner = { name: "Chris Millet '82", relation_label: 'You' }
     const visitor = { name: "Chris Millet '82", relation_label: '' }
-    assert.deepEqual([-2, -1, 0, 1, 2].map((generation) => rowLabel(generation, owner)),
-        ['Grandparents', 'Parents', 'You', 'Children', 'Grandchildren'])
+    assert.deepEqual([-3, -2, -1, 0, 1, 2, 3].map((generation) => rowLabel(generation, owner)),
+        ['Great-grandparents', 'Grandparents', 'Parents', 'You', 'Children', 'Grandchildren', 'Great-grandchildren'])
     assert.equal(rowLabel(0, visitor), 'Chris')
-    assert.equal(rowLabel(3, owner), '')
+    assert.equal(rowLabel(0, { name: 'Bill Patrick Millet', first: 'Bill Patrick' }), 'Bill Patrick')
+    assert.equal(rowLabel(4, owner), '')
 })
 
 test('shifts every face and line right by the label gutter', () => {

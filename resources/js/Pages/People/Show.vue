@@ -35,7 +35,7 @@ const props = defineProps({
     everyone: { type: Array, default: () => [] },
 })
 
-const first = computed(() => props.person.name.split(' ')[0])
+const first = computed(() => props.person.first)
 const viewing = ref(null)
 const showUpload = ref(false)
 const showFamilyAdd = ref(false)
@@ -50,10 +50,16 @@ const acceptHint = (h) => router.post(route('people.relatives.store', props.pers
 const dismissHint = (h) => router.delete(route('people.hints.dismiss', props.person.id), { data: { relative_id: h.id, relation: h.relation }, preserveScroll: true })
 const removeFamily = (p, relation) => router.delete(route('people.relatives.destroy', props.person.id), { data: { relative_id: p.id, relation }, preserveScroll: true })
 
+const years = computed(() => {
+    const { born, died } = props.person
+
+    return born && died ? `${born}–${died}` : born ? `Born ${born}` : died ? `Died ${died}` : null
+})
 const subline = computed(() => [
+    !props.person.name.startsWith(props.person.full_name) && props.person.full_name,
     props.person.maiden_name && `née ${props.person.maiden_name}`,
     props.person.place,
-    props.person.born && (props.person.deceased ? `${props.person.born}–${props.person.died || ''}` : props.person.birthday && `Birthday ${props.person.birthday}`),
+    props.person.deceased ? years.value : props.person.birthday && `Birthday ${props.person.birthday}`,
 ].filter(Boolean).join(' · '))
 
 const whenBirthday = (b) => (b.in_days === 0 ? 'Today!' : b.in_days === 1 ? 'Tomorrow' : `${b.date} · in ${b.in_days} days`)

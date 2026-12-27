@@ -20,13 +20,13 @@ class ReviewController extends Controller
     {
         $this->authorize('review', Photo::class);
 
-        $held = Photo::query()->with(['uploader', 'event', 'moment'])
+        $held = Photo::query()->with(['uploader.person', 'event', 'moment'])
             ->where('screening', Screening::Held->value)->oldest()->limit(100)->get();
 
         return Inertia::render('Memories/Review', [
             'photos' => $held->map(fn (Photo $p) => [
                 ...$p->card(),
-                'uploaded_by' => $p->uploader?->name,
+                'uploaded_by' => $p->uploader?->label(),
                 'note' => $p->screening_note,
                 'moment' => $p->moment ? ['id' => $p->moment->id, 'title' => $p->moment->title] : null,
             ]),

@@ -30,7 +30,7 @@ final class Birthdays
 
                 return [
                     'id' => $p->id,
-                    'name' => $p->displayName(),
+                    'name' => $p->label(),
                     'avatar' => $p->avatarUrl(),
                     'date' => $next->format('M j'),
                     'in_days' => (int) $today->diffInDays($next),

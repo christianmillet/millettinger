@@ -31,7 +31,7 @@ class Comment extends Model
         return [
             'id' => $this->id,
             'body' => $this->body,
-            'author' => $this->user->name,
+            'author' => $this->user->label(),
             'author_person_id' => $this->user->person_id,
             'author_avatar' => $this->user->person?->avatarUrl(),
             'parent_id' => $this->parent_id,

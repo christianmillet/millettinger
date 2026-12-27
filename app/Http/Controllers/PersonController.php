@@ -62,7 +62,7 @@ class PersonController extends Controller
                 'label' => self::STRIP_LABELS[$relation],
                 'people' => $relatives->where('relation', $relation)->map(fn (Relationship $r) => [
                     'id' => $r->relative_id,
-                    'name' => $r->relative->displayName(),
+                    'name' => $r->relative->label(),
                     'avatar' => $r->relative->avatarUrl(),
                     'deceased' => $r->relative->deceased,
                 ])->sortBy('name')->values(),
@@ -103,14 +103,15 @@ class PersonController extends Controller
             'mine' => $isOwner ? $this->mine($request, $person) : null,
             'person' => [
                 'id' => $person->id,
-                'name' => $person->displayName(),
-                'full_name' => trim($person->first_name.' '.$person->last_name),
+                'name' => $person->label(),
+                'first' => $person->shortName(),
+                'full_name' => $person->fullName(),
                 'maiden_name' => $person->maiden_name,
                 'avatar' => $person->avatarUrl(),
                 'birthday' => $person->birth_date?->format('F j'),
                 'born' => $person->birth_date?->year,
                 'deceased' => $person->deceased,
-                'died' => $person->death_date?->year,
+                'died' => $person->death_year ?? $person->death_date?->year,
                 'bio' => $person->bio,
                 'email' => $person->email,
                 'phone' => $person->phone,
@@ -119,7 +120,7 @@ class PersonController extends Controller
                 'household' => $household ? [
                     'name' => $household->name,
                     'members' => $household->members->reject(fn (Person $p) => $p->id === $person->id)
-                        ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'avatar' => $p->avatarUrl()])->values(),
+                        ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label(), 'avatar' => $p->avatarUrl()])->values(),
                 ] : null,
             ],
             'family' => $family,
@@ -141,7 +142,7 @@ class PersonController extends Controller
             'relations' => collect(Family::RELATIONS)->map(fn (string $r) => ['value' => $r, 'label' => self::STRIP_LABELS[$r]])->values(),
             'everyone' => $canEditFamily
                 ? Person::query()->whereKeyNot($person->id)->orderBy('last_name')->orderBy('first_name')->get()
-                    ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName()])
+                    ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label()])
                 : [],
         ]);
     }
@@ -196,7 +197,7 @@ class PersonController extends Controller
     public function tree(Request $request, Person $person): Response
     {
         return Inertia::render('People/Tree', [
-            'person' => ['id' => $person->id, 'name' => $person->displayName(), 'avatar' => $person->avatarUrl()],
+            'person' => ['id' => $person->id, 'name' => $person->label(), 'avatar' => $person->avatarUrl()],
             'graph' => FamilyTree::build($person, $request->user()),
         ]);
     }
@@ -209,8 +210,11 @@ class PersonController extends Controller
             'person' => [
                 'id' => $person->id,
                 'first_name' => $person->first_name,
+                'middle_name' => $person->middle_name,
                 'last_name' => $person->last_name,
                 'nickname' => $person->nickname,
+                'name_note' => $person->name_note,
+                'shares_name' => $person->sharesName(),
                 'maiden_name' => $person->maiden_name,
                 'birth_date' => $person->birth_date?->toDateString(),
                 'email' => $person->email,
@@ -219,6 +223,7 @@ class PersonController extends Controller
                 'avatar' => $person->avatarUrl(),
                 'household_id' => $person->household_id,
                 'deceased' => $person->deceased,
+                'death_year' => $person->death_year,
             ],
             'households' => $request->user()->canHost()
                 ? Household::query()->orderBy('name')->get(['id', 'name'])
@@ -232,8 +237,10 @@ class PersonController extends Controller
 
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:80'],
+            'middle_name' => ['nullable', 'string', 'max:80'],
             'last_name' => ['nullable', 'string', 'max:80'],
             'nickname' => ['nullable', 'string', 'max:80'],
+            'name_note' => ['nullable', 'string', 'max:40'],
             'maiden_name' => ['nullable', 'string', 'max:80'],
             'birth_date' => ['nullable', 'date', 'before:tomorrow'],
             'email' => ['nullable', 'email', 'max:255'],
@@ -241,6 +248,7 @@ class PersonController extends Controller
             'bio' => ['nullable', 'string', 'max:2000'],
             'household_id' => ['nullable', 'integer', 'exists:households,id'],
             'deceased' => ['boolean'],
+            'death_year' => ['nullable', 'integer', 'min:1500', 'max:'.now()->year],
             'avatar' => ['nullable', 'image', 'max:10240'],
         ], [
             'first_name.required' => 'A first name is needed.',
@@ -250,8 +258,12 @@ class PersonController extends Controller
         PictureCheck::ensure($request->file('avatar'));
 
         // Only hosts and admins move people between households or mark them remembered.
-        $except = $request->user()->canHost() ? ['avatar'] : ['avatar', 'household_id', 'deceased'];
+        $except = $request->user()->canHost() ? ['avatar'] : ['avatar', 'household_id', 'deceased', 'death_year'];
         $person->update(collect($validated)->except($except)->all());
+
+        if (! $person->deceased && $person->death_year !== null) {
+            $person->update(['death_year' => null]);
+        }
 
         if ($request->hasFile('avatar')) {
             $old = $person->avatar_path;

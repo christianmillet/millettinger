@@ -29,10 +29,10 @@ export const TREE = {
     minHeight: 0,
 }
 
-const ROW_LABELS = { '-2': 'Grandparents', '-1': 'Parents', 1: 'Children', 2: 'Grandchildren' }
+const ROW_LABELS = { '-3': 'Great-grandparents', '-2': 'Grandparents', '-1': 'Parents', 1: 'Children', 2: 'Grandchildren', 3: 'Great-grandchildren' }
 
 /**
- * The faint label at the start of a row: "Grandparents" … "Grandchildren",
+ * The faint label at the start of a row: "Great-grandparents" … "Great-grandchildren",
  * and for the root's own row their first name, or "You" to the owner.
  *
  * @param {number} generation
@@ -40,7 +40,7 @@ const ROW_LABELS = { '-2': 'Grandparents', '-1': 'Parents', 1: 'Children', 2: 'G
  */
 export function rowLabel(generation, root = null) {
     if (Number(generation) === 0) {
-        return root?.relation_label === 'You' ? 'You' : firstName(root?.name)
+        return root?.relation_label === 'You' ? 'You' : root?.first || firstName(root?.name)
     }
 
     return ROW_LABELS[generation] || ''

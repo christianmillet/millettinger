@@ -244,7 +244,7 @@ class MomentController extends Controller
         DB::table('person_photo')->where('person_id', $person->id)
             ->whereIn('photo_id', Photo::query()->where('moment_id', $moment->id)->select('id'))->delete();
 
-        return back()->with('status', $person->displayName().' is no longer tagged in this moment.');
+        return back()->with('status', $person->label().' is no longer tagged in this moment.');
     }
 
     /**
@@ -386,7 +386,7 @@ class MomentController extends Controller
             'owners' => Milestones::ownersFor($user),
             // The poster's household first, then everyone, so tagging is a tap.
             'people' => Person::query()->orderByRaw('household_id = ? desc', [$household ?? 0])->orderBy('last_name')->orderBy('first_name')->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'mine' => $household !== null && $p->household_id === $household]),
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label(), 'mine' => $household !== null && $p->household_id === $household]),
             'pets' => Pet::query()->with('household')->orderByRaw('household_id = ? desc', [$household ?? 0])->orderBy('name')->get()
                 ->map(fn (Pet $p) => ['id' => $p->id, 'name' => $p->name, 'household' => $p->household->name]),
             'tribes' => Tribe::query()->orderBy('name')->get()->map(fn (Tribe $t) => ['id' => $t->id, 'name' => $t->name,

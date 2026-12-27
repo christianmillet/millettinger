@@ -63,7 +63,7 @@ class TribeController extends Controller
         $people = Person::query()->whereIn('id', $everyone)->orderBy('last_name')->orderBy('first_name')->get()
             ->map(fn (Person $p) => [
                 'id' => $p->id,
-                'name' => $p->displayName(),
+                'name' => $p->label(),
                 'avatar' => $p->avatarUrl(),
                 'deceased' => $p->deceased,
                 'sub' => $subOf[$p->id] ?? [],
@@ -99,7 +99,7 @@ class TribeController extends Controller
             'isMember' => $user->person_id !== null && $everyone->contains($user->person_id),
             'canManage' => $canManage,
             'everyone' => $canManage ? Person::query()->orderBy('last_name')->orderBy('first_name')->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName()]) : [],
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label()]) : [],
             'otherTribes' => $canManage ? Tribe::query()->whereKeyNot($tribe->id)->orderBy('name')->get(['id', 'name']) : [],
         ]);
     }
@@ -173,7 +173,7 @@ class TribeController extends Controller
 
         $tribe->members()->detach($person->id);
 
-        return back()->with('status', "{$person->displayName()} is no longer in {$tribe->name}.");
+        return back()->with('status', "{$person->label()} is no longer in {$tribe->name}.");
     }
 
     public function relate(Request $request, Tribe $tribe): RedirectResponse

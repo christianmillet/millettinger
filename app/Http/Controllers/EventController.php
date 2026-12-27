@@ -54,7 +54,7 @@ class EventController extends Controller
             'featured' => $featured ? [
                 ...$this->card($featured),
                 'description' => str($featured->description)->limit(280)->toString(),
-                'host' => $featured->host?->name,
+                'host' => $featured->host?->label(),
                 'going' => $featured->rsvps()->where('status', 'yes')->count(),
             ] : null,
             'upcoming' => $upcoming->skip(1)->values()->map(fn (Event $e) => $this->card($e)),
@@ -85,7 +85,7 @@ class EventController extends Controller
 
         $canManage = $user->can('update', $event);
         $rsvps = $event->rsvps()->with(['person', 'responder'])->get();
-        $face = fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->displayName(), 'avatar' => $r->person->avatarUrl()];
+        $face = fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->label(), 'avatar' => $r->person->avatarUrl()];
 
         return Inertia::render('Events/Show', [
             'event' => [
@@ -95,21 +95,21 @@ class EventController extends Controller
                 'is_virtual' => $event->is_virtual,
                 'stream_url' => $event->stream_url,
                 'stream_embed' => StreamEmbed::for($event->stream_url),
-                'host' => ['name' => $event->host->name, 'person_id' => $event->host->person_id],
+                'host' => ['name' => $event->host->label(), 'person_id' => $event->host->person_id],
                 'rsvp_deadline' => $event->rsvp_deadline?->toIso8601String(),
                 'phase' => $event->phase(),
             ],
             'household' => $mine->map(fn (Rsvp $r) => [
                 'person_id' => $r->person_id,
-                'name' => $r->person->displayName(),
+                'name' => $r->person->label(),
                 'status' => $r->status->value,
             ]),
             'counts' => GuestList::counts($event),
-            'going' => $rsvps->where('status', RsvpStatus::Yes)->sortBy(fn ($r) => $r->person->displayName())->values()->map($face),
-            'maybe' => $rsvps->where('status', RsvpStatus::Maybe)->sortBy(fn ($r) => $r->person->displayName())->values()->map($face),
+            'going' => $rsvps->where('status', RsvpStatus::Yes)->sortBy(fn ($r) => $r->person->label())->values()->map($face),
+            'maybe' => $rsvps->where('status', RsvpStatus::Maybe)->sortBy(fn ($r) => $r->person->label())->values()->map($face),
             'media' => $event->photos()->get()->map(fn ($p) => $p->card()),
-            'comments' => $event->comments()->with('user')->get()->map(fn ($c) => $c->card($user)),
-            'tagPeople' => $rsvps->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->displayName()])->sortBy('name')->values(),
+            'comments' => $event->comments()->with('user.person')->get()->map(fn ($c) => $c->card($user)),
+            'tagPeople' => $rsvps->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->label()])->sortBy('name')->values(),
             'canRsvp' => $user->can('rsvp', $event),
             'canManage' => $canManage,
             'invitations' => $canManage ? [
@@ -121,12 +121,12 @@ class EventController extends Controller
                 ->values()
                 ->map(fn (Rsvp $r) => [
                     'id' => $r->person_id,
-                    'name' => $r->person->displayName(),
+                    'name' => $r->person->label(),
                     'status' => $r->status->value,
                     'note' => $r->note,
                     'invited' => $r->invited_at !== null,
                     'has_email' => filled($r->person->email),
-                    'answered_by' => $r->responder && $r->responder->id !== $r->person_id ? $r->responder->displayName() : null,
+                    'answered_by' => $r->responder && $r->responder->id !== $r->person_id ? $r->responder->label() : null,
                 ]) : [],
         ]);
     }
@@ -226,7 +226,7 @@ class EventController extends Controller
         return [
             'statuses' => array_map(fn (EventStatus $s) => $s->value, EventStatus::cases()),
             'people' => Person::query()->orderBy('last_name')->orderBy('first_name')->get()
-                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'household_id' => $p->household_id]),
+                ->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label(), 'household_id' => $p->household_id]),
             'households' => Household::query()->withCount('members')->orderBy('name')->get()
                 ->map(fn (Household $h) => ['id' => $h->id, 'name' => $h->name, 'size' => $h->members_count]),
             'tribes' => $this->tribeOptions(),

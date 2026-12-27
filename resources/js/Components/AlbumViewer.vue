@@ -83,7 +83,7 @@ function pop() {
 const heartLine = computed(() => {
     const h = info.value?.hearts
     if (!h || !h.count) return 'Be the first to love this one.'
-    const names = h.faces.slice(0, 2).map((f) => (f.person_id === null ? f.name : f.name.split(' ')[0]))
+    const names = h.faces.slice(0, 2).map((f) => (f.person_id === null || f.name.includes('(') ? f.name : f.name.split(' ')[0]))
     const rest = h.count - names.length
     return rest > 0 ? `${names.join(', ')} and ${rest} other${rest === 1 ? '' : 's'} loved this` : `${names.join(' and ')} loved this`
 })

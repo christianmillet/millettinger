@@ -56,7 +56,7 @@ class HomeController extends Controller
         $shownTribes = $tribes->filter(fn (Tribe $t) => $myTribeIds->contains($t->id))
             ->merge($tribes->whereNull('parent_id'))->unique('id')->take(8)->values();
 
-        $memories = Comment::query()->with(['user', 'commentable'])->where('commentable_type', 'event')
+        $memories = Comment::query()->with(['user.person', 'commentable'])->where('commentable_type', 'event')
             ->whereIn('commentable_id', Event::query()->visibleTo($user)->select('id'))
             ->latest()->limit(5)->get();
 
@@ -71,12 +71,12 @@ class HomeController extends Controller
             'upcoming' => $upcoming->skip(1)->values()->map->card(),
             'thisWeek' => $thisWeek,
             'photos' => $photos->map(fn (Photo $p) => $p->card()),
-            'people' => $people->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->displayName(), 'avatar' => $p->avatarUrl()]),
+            'people' => $people->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label(), 'avatar' => $p->avatarUrl()]),
             'peopleCount' => (clone $peopleQuery)->count(),
             'peopleAreCircle' => $circle->count() > 1,
             'connections' => $connections->map(fn (Relationship $r) => [
-                'person' => ['id' => $r->person_id, 'name' => $r->person->displayName(), 'avatar' => $r->person->avatarUrl()],
-                'relative' => ['id' => $r->relative_id, 'name' => $r->relative->displayName(), 'avatar' => $r->relative->avatarUrl()],
+                'person' => ['id' => $r->person_id, 'name' => $r->person->label(), 'avatar' => $r->person->avatarUrl()],
+                'relative' => ['id' => $r->relative_id, 'name' => $r->relative->label(), 'avatar' => $r->relative->avatarUrl()],
                 'words' => Family::SINGULAR[$r->relation] ?? $r->relation,
             ]),
             'birthdays' => Birthdays::within($circle->count() > 1 ? $circle : Person::query()->pluck('id'), 30, $me?->id),

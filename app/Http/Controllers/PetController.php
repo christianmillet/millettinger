@@ -34,7 +34,7 @@ class PetController extends Controller
                 'died' => $pet->died_on?->format('F j, Y'),
                 'household' => [
                     'name' => $pet->household->name,
-                    'members' => $pet->household->members->map(fn ($p) => ['id' => $p->id, 'name' => $p->displayName(), 'avatar' => $p->avatarUrl()])->values(),
+                    'members' => $pet->household->members->map(fn ($p) => ['id' => $p->id, 'name' => $p->label(), 'avatar' => $p->avatarUrl()])->values(),
                 ],
             ],
             'story' => Timeline::for($user, fn ($q) => $q->whereHas('pets', fn ($x) => $x->whereKey($pet->id)), false, 200),

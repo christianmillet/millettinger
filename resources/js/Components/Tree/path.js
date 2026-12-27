@@ -91,12 +91,12 @@ export function relationSentence(graph, personId, model = buildModel(graph)) {
     }
 
     const owner = rootNode.data.relation_label === 'You'
-    const rootFirst = firstName(rootNode.data.name)
+    const rootFirst = rootNode.data.first || firstName(rootNode.data.name)
     const whose = owner ? 'your' : rootFirst ? `${rootFirst}’s` : 'their'
     // A sibling, parent, child or spouse is simply that; "through" is for the
     // relations that need a route explained.
     const through = IMMEDIATE.includes(node.data.relation) ? null : throughPerson(model, relationPath(graph, id, model))
-    const line = `${node.data.inferred ? 'perhaps ' : ''}${whose} ${relation}${through ? `, through ${firstName(through.name)}` : ''}`
+    const line = `${node.data.inferred ? 'perhaps ' : ''}${whose} ${relation}${through ? `, through ${through.first || firstName(through.name)}` : ''}`
 
     return line.charAt(0).toUpperCase() + line.slice(1)
 }
