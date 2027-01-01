@@ -34,6 +34,8 @@ class SaveEventRequest extends FormRequest
             'rsvp_deadline' => ['nullable', 'date', 'before_or_equal:starts_at'],
             'status' => ['required', Rule::enum(EventStatus::class)],
             'cover' => ['nullable', 'image', 'max:10240'],
+            'honorees' => ['array'],
+            'honorees.*' => ['integer', 'exists:people,id'],
             'guests' => ['array'],
             'guests.people' => ['array'],
             'guests.people.*' => ['integer', 'exists:people,id'],

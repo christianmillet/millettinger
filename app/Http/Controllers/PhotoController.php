@@ -160,7 +160,7 @@ class PhotoController extends Controller
         return back()->with('status', $line);
     }
 
-    public function update(Request $request, Photo $photo): RedirectResponse
+    public function update(Request $request, Photo $photo): RedirectResponse|JsonResponse
     {
         $this->authorize('view', $photo);
 
@@ -187,7 +187,7 @@ class PhotoController extends Controller
             $photo->people()->syncWithPivotValues($validated['people'], ['tagged_by' => $request->user()->id]);
         }
 
-        return back()->with('status', 'Photo saved.');
+        return $request->wantsJson() ? response()->json(['saved' => true]) : back()->with('status', 'Photo saved.');
     }
 
     public function destroy(Photo $photo, PhotoStore $store): RedirectResponse

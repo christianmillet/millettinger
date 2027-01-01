@@ -18,7 +18,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * filter has cleared it (or a host has released it).
  */
 #[Fillable([
-    'event_id', 'moment_id', 'chapter_id', 'uploaded_by', 'kind', 'mime', 'disk', 'path', 'thumb_path', 'width', 'height', 'caption', 'taken_on',
+    'event_id', 'moment_id', 'chapter_id', 'batch_id', 'uploaded_by', 'kind', 'mime', 'disk', 'path', 'thumb_path', 'width', 'height', 'caption', 'taken_on', 'taken_at',
+    'highlight', 'score', 'sharpness', 'fingerprint', 'look',
     'screening', 'screening_note', 'reviewed_by', 'reviewed_at', 'hidden_at', 'hidden_by',
 ])]
 class Photo extends Model
@@ -31,7 +32,15 @@ class Photo extends Model
      */
     protected function casts(): array
     {
-        return ['taken_on' => 'date', 'reviewed_at' => 'datetime', 'hidden_at' => 'datetime', 'screening' => Screening::class];
+        return [
+            'taken_on' => 'date',
+            'taken_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+            'hidden_at' => 'datetime',
+            'highlight' => 'boolean',
+            'look' => 'array',
+            'screening' => Screening::class,
+        ];
     }
 
     /** @return BelongsTo<Event, $this> */
@@ -60,7 +69,12 @@ class Photo extends Model
 
     public function isShown(): bool
     {
-        return $this->screening !== Screening::Held;
+        return ! in_array($this->screening, [Screening::Held, Screening::Draft], true);
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->screening === Screening::Draft;
     }
 
     public function isHidden(): bool

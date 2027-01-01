@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\Photo;
 use App\Models\User;
 use App\Services\PhotoStore;
+use App\Support\PhotoSense;
 use Illuminate\Console\Command;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -99,6 +100,7 @@ class ImportEvent extends Command
             $photo = $store->store(new UploadedFile($path, basename($path), test: true), $event->host, [
                 'event_id' => $event->id,
                 'chapter_id' => $takenAt ? ($chapters->last(fn (array $c) => $c['from']->lte($takenAt))['id'] ?? null) : null,
+                'taken_at' => $takenAt,
                 'taken_on' => ($takenAt ?? $event->starts_at)->toDateString(),
             ]);
             $have->put($hash, true);
@@ -131,22 +133,8 @@ class ImportEvent extends Command
 
         return collect(File::files($folder))
             ->filter(fn ($f) => in_array(strtolower($f->getExtension()), ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov'], true))
-            ->map(fn ($f) => [$f->getPathname(), $this->takenAt($f->getPathname())])
+            ->map(fn ($f) => [$f->getPathname(), PhotoSense::takenAt($f->getPathname())])
             ->sortBy(fn (array $p) => ($p[1]?->format('YmdHis') ?? '99999999999999').basename($p[0]))
             ->values()->all();
-    }
-
-    /** From the camera's own stamp, or a file name like 20261224-143000.mp4 (clips carry no stamp we can read). */
-    private function takenAt(string $path): ?Carbon
-    {
-        $isJpeg = in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['jpg', 'jpeg'], true);
-        $stamp = $isJpeg && function_exists('exif_read_data') ? ((@exif_read_data($path) ?: [])['DateTimeOriginal'] ?? null) : null;
-        if ($stamp) {
-            return rescue(fn () => Carbon::createFromFormat('Y:m:d H:i:s', $stamp), null, false);
-        }
-
-        return preg_match('/(20\d{6})[-_](\d{6})/', basename($path), $m)
-            ? rescue(fn () => Carbon::createFromFormat('YmdHis', $m[1].$m[2]), null, false)
-            : null;
     }
 }

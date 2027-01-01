@@ -12,6 +12,9 @@ use App\Models\Photo;
 use App\Models\Place;
 use App\Models\Tribe;
 use App\Models\User;
+use App\Services\PhotoEye\ClaudeEye;
+use App\Services\PhotoEye\PhotoEye;
+use App\Services\PhotoEye\PlainEye;
 use App\Services\PhotoFilter\HoldForReview;
 use App\Services\PhotoFilter\NoFilter;
 use App\Services\PhotoFilter\PhotoFilter;
@@ -34,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
             'off' => new NoFilter,
             default => new HoldForReview,
         });
+        $this->app->singleton(PhotoEye::class, fn () => filled(config('services.photo_eye.key'))
+            ? new ClaudeEye((string) config('services.photo_eye.key'), (string) config('services.photo_eye.model'))
+            : new PlainEye);
     }
 
     public function boot(): void
