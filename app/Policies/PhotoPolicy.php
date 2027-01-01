@@ -8,12 +8,16 @@ use App\Models\User;
 class PhotoPolicy
 {
     /**
-     * A held photo is seen only by hosts, to review it. Otherwise an album
+     * A draft is seen only by whoever is sorting it, and a held photo only
+     * by hosts, to review it. Otherwise an album
      * photo follows its event, a moment's photo its moment, and a loose
      * photo from before Memories is for everyone signed in.
      */
     public function view(User $user, Photo $photo): bool
     {
+        if ($photo->isDraft()) {
+            return $photo->uploaded_by === $user->id;
+        }
         if (! $photo->isShown()) {
             return $this->review($user);
         }
@@ -55,6 +59,10 @@ class PhotoPolicy
 
     public function delete(User $user, Photo $photo): bool
     {
+        if ($photo->isDraft()) {
+            return $photo->uploaded_by === $user->id;
+        }
+
         return $this->update($user, $photo) || (! $photo->isShown() && $this->review($user));
     }
 

@@ -5,17 +5,21 @@ namespace App\Http\Controllers;
 use App\Enums\EventStatus;
 use App\Enums\RsvpStatus;
 use App\Http\Requests\SaveEventRequest;
+use App\Models\Chapter;
 use App\Models\Event;
 use App\Models\Household;
 use App\Models\Person;
+use App\Models\Photo;
 use App\Models\Rsvp;
 use App\Models\Tribe;
 use App\Support\GuestList;
+use App\Support\Highlights;
 use App\Support\PictureCheck;
 use App\Support\StreamEmbed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,6 +27,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EventController extends Controller
 {
+    /** How many highlights the event page shows for each moment. */
+    private const REEL = 6;
+
     /**
      * The shared calendar: a month grid of the events this person is invited
      * to or hosts, with the coming-up list beside it.
@@ -96,6 +103,7 @@ class EventController extends Controller
                 'stream_url' => $event->stream_url,
                 'stream_embed' => StreamEmbed::for($event->stream_url),
                 'host' => ['name' => $event->host->label(), 'person_id' => $event->host->person_id],
+                'honorees' => $event->honorees->map(fn (Person $p) => ['id' => $p->id, 'name' => $p->label()]),
                 'rsvp_deadline' => $event->rsvp_deadline?->toIso8601String(),
                 'phase' => $event->phase(),
             ],
@@ -107,7 +115,7 @@ class EventController extends Controller
             'counts' => GuestList::counts($event),
             'going' => $rsvps->where('status', RsvpStatus::Yes)->sortBy(fn ($r) => $r->person->label())->values()->map($face),
             'maybe' => $rsvps->where('status', RsvpStatus::Maybe)->sortBy(fn ($r) => $r->person->label())->values()->map($face),
-            'media' => $event->photos()->get()->map(fn ($p) => $p->card()),
+            ...$this->album($event),
             'comments' => $event->comments()->with('user.person')->get()->map(fn ($c) => $c->card($user)),
             'tagPeople' => $rsvps->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->label()])->sortBy('name')->values(),
             'canRsvp' => $user->can('rsvp', $event),
@@ -131,6 +139,41 @@ class EventController extends Controller
         ]);
     }
 
+    /**
+     * The album as the event page tells it: each moment's highlights and the
+     * way to the rest, never the whole pile. While the event is on, the
+     * newest photos come first instead.
+     *
+     * @return array<string, mixed>
+     */
+    private function album(Event $event): array
+    {
+        $photos = $event->photos()->with('people:id', 'uploader:id,person_id')->withCount('hearts')->get();
+        $stills = $photos->where('kind', 'photo')->sortBy(fn (Photo $p) => AlbumController::takenOrder($p))->values();
+        $chapters = $event->chapters()->get();
+        $reel = function (?Chapter $chapter, Collection $mine) use ($event): array {
+            $picks = Highlights::pick($mine, $event, self::REEL);
+
+            return [
+                'id' => $chapter?->id,
+                'title' => $chapter?->title,
+                'story' => $chapter?->story,
+                'count' => $mine->count(),
+                'photos' => $mine->whereIn('id', $picks)->values()->map(fn (Photo $p) => $p->card()),
+            ];
+        };
+
+        return [
+            'album' => ['photos' => $stills->count(), 'clips' => $photos->where('kind', 'video')->count()],
+            'moments' => $chapters->map(fn (Chapter $c) => $reel($c, $stills->where('chapter_id', $c->id)->values()))
+                ->push($reel(null, $stills->whereNull('chapter_id')->values()))
+                ->filter(fn (array $m) => $m['count'] > 0)->values(),
+            'latest' => $event->phase() === 'during'
+                ? $photos->where('kind', 'photo')->take(12)->values()->map(fn (Photo $p) => $p->card()) : [],
+            'clips' => $photos->where('kind', 'video')->values()->map(fn (Photo $p) => $p->card()),
+        ];
+    }
+
     public function create(): Response
     {
         $this->authorize('create', Event::class);
@@ -148,6 +191,7 @@ class EventController extends Controller
         $event = Event::create([...$this->attributes($request), 'host_id' => $request->user()->id]);
         $this->saveCover($request, $event);
         GuestList::set($event, $request->validated('guests') ?? []);
+        $event->honorees()->sync($request->validated('honorees') ?? []);
 
         return redirect()->route('events.show', $event)->with('status', 'Event created.');
     }
@@ -171,6 +215,7 @@ class EventController extends Controller
                 'stream_url' => $event->stream_url,
                 'is_virtual' => $event->is_virtual,
                 'cover_url' => $event->cover_path ? route('events.cover', $event) : null,
+                'honorees' => $event->honorees()->pluck('people.id'),
             ],
             'selection' => GuestList::selection($event),
             ...$this->choices(),
@@ -183,6 +228,7 @@ class EventController extends Controller
         $event->update($this->attributes($request));
         $this->saveCover($request, $event);
         GuestList::set($event, $request->validated('guests') ?? []);
+        $event->honorees()->sync($request->validated('honorees') ?? []);
 
         return redirect()->route('events.show', $event)->with('status', 'Event saved.');
     }
@@ -201,7 +247,7 @@ class EventController extends Controller
      */
     private function attributes(SaveEventRequest $request): array
     {
-        return collect($request->validated())->except(['cover', 'guests'])->all();
+        return collect($request->validated())->except(['cover', 'guests', 'honorees'])->all();
     }
 
     private function saveCover(SaveEventRequest $request, Event $event): void

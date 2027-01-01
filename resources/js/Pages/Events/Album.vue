@@ -19,6 +19,7 @@ const props = defineProps({
     life: { type: Object, required: true },
     tagPeople: { type: Array, default: () => [] },
     canManage: { type: Boolean, default: false },
+    waiting: { type: Array, default: () => [] },
     open: { type: Number, default: null },
 })
 
@@ -35,6 +36,14 @@ const sections = computed(() => {
     if (loose.length) list.push({ id: null, key: 'more', title: props.chapters.length ? 'More from the day' : null, story: null, photos: loose })
     return list.filter((s) => s.photos.length || (props.canManage && s.id))
 })
+// A moment opens on its highlights; the rest is one tap away.
+const opened = ref(new Set(typeof window !== 'undefined' && window.location.hash ? [window.location.hash.slice(1)] : []))
+const leads = (s) => s.photos.filter((p) => p.lead)
+const isShort = (s) => !opened.value.has(s.key) && leads(s).length > 0 && leads(s).length < s.photos.length
+const inView = (s) => (isShort(s) ? leads(s) : s.photos)
+const toggle = (s) => { const next = new Set(opened.value); next.has(s.key) ? next.delete(s.key) : next.add(s.key); opened.value = next }
+const pickHighlights = () => router.post(route('batches.store', props.event.id), { kind: 'album' })
+
 const sequence = computed(() => sections.value.flatMap((s) => s.photos))
 const lovedPhotos = computed(() => props.loved.map((id) => byId.value.get(id)).filter(Boolean))
 
@@ -144,6 +153,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                         <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:bg-sage-50" @click="playing = !playing">▶ Play</button>
                         <div v-if="playing" class="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-sm shadow-lg" @click="playing = false">
                             <Link :href="slideshow()" class="block px-4 py-2 hover:bg-gray-50">The whole album</Link>
+                            <Link :href="slideshow({ highlights: 1 })" class="block px-4 py-2 hover:bg-gray-50">Only the highlights</Link>
                             <Link v-if="lovedPhotos.length" :href="slideshow({ loved: 1 })" class="block px-4 py-2 hover:bg-gray-50">Only the most loved</Link>
                             <Link v-for="c in sections.filter((s) => s.id && s.photos.length)" :key="c.id" :href="slideshow({ chapter: c.id })" class="block truncate px-4 py-2 hover:bg-gray-50">{{ c.title }}</Link>
                         </div>
@@ -154,6 +164,12 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
         </nav>
 
         <div class="page-frame space-y-14 py-10">
+            <ul v-if="waiting.length" class="space-y-2">
+                <li v-for="w in waiting" :key="w.id" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gold-50 px-4 py-3 text-sm text-gold-950">
+                    <span>{{ w.done ? `You left out ${plural(w.count, 'photo')}. Only you can see them.` : `You have ${plural(w.count, 'photo')} waiting to be added.` }}</span>
+                    <Link :href="route('batches.show', w.id)" class="font-medium underline">{{ w.done ? 'Look again' : 'Finish adding them' }}</Link>
+                </li>
+            </ul>
             <div v-if="showUpload || canManage" class="space-y-4">
                 <PhotoUploader v-if="showUpload" :event-id="event.id" :people="tagPeople" :chapters="chapters" @done="showUpload = false" />
 
@@ -166,6 +182,7 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                         </div>
                         <div class="flex gap-2">
                             <button v-if="event.cover_photo_id" type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm" @click="resetCover">Use the invitation as the cover</button>
+                            <button v-if="sequence.length" type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-sage-900" @click="pickHighlights">Pick highlights</button>
                             <button type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-sage-900" @click="arranging = !arranging">{{ arranging ? 'Done' : chapters.length ? 'Arrange chapters' : 'Add chapters' }}</button>
                         </div>
                     </div>
@@ -224,8 +241,12 @@ const resetCover = () => router.post(route('events.album.cover', props.event.id)
                     <h2 class="font-serif text-3xl font-semibold text-gray-900 sm:text-4xl">{{ s.title }}</h2>
                     <p v-if="s.story" class="mt-2 font-serif text-lg italic leading-relaxed text-gray-600">{{ s.story }}</p>
                 </header>
-                <JustifiedGrid v-if="s.photos.length" :photos="s.photos" @open="viewing = $event.id" />
+                <JustifiedGrid v-if="s.photos.length" :photos="inView(s)" @open="viewing = $event.id" />
                 <p v-else class="rounded-xl border border-dashed border-gray-300 bg-white px-5 py-6 text-center text-sm text-gray-500">No photos in this chapter yet.</p>
+
+                <div v-if="s.photos.length && (isShort(s) || opened.has(s.key))" class="mt-4 text-center">
+                    <button type="button" class="cursor-pointer rounded-full border border-gray-300 bg-white px-5 py-2 text-sm font-medium text-sage-900 hover:border-sage-400 hover:bg-sage-50" @click="toggle(s)">{{ opened.has(s.key) ? 'Just the highlights' : `See all ${s.photos.length.toLocaleString('en-US')}` }}</button>
+                </div>
 
                 <details v-if="s.id" class="group mt-4 max-w-2xl" :open="s.comments.length > 0">
                     <summary class="cursor-pointer list-none text-sm font-medium text-sage-900 hover:underline">

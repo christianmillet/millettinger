@@ -50,6 +50,14 @@ return [
         'threshold' => (float) env('PHOTO_FILTER_THRESHOLD', 0.5),
     ],
 
+    // Claude looks over a pile of uploads and recommends which to keep and
+    // which lead each moment. Without a key, only near-identical shots and
+    // clearly blurry ones are caught, on this server.
+    'photo_eye' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('PHOTO_EYE_MODEL', 'claude-opus-5-6'),
+    ],
+
     'sightengine' => [
         'user' => env('SIGHTENGINE_USER'),
         'secret' => env('SIGHTENGINE_SECRET'),

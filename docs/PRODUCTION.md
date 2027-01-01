@@ -91,3 +91,16 @@ Photos and clips are stored privately on the server's disk
 (`storage/app/private`) and served only to people invited to the event. That's
 fine for a first group of testers; back the folder up with the server. Moving
 to R2 (as TrojanConnect has configured) can come later.
+
+**Picking the best ones.** When someone uploads four or more photos to an
+event, Claude recommends which to keep and which lead each moment. That needs
+an API key from <https://platform.claude.com> in `.env` as
+`ANTHROPIC_API_KEY=…` (then `php artisan config:cache`), and usage is billed to
+that account, separately from a Claude subscription. Set a monthly spend limit
+there. Without a key it still works, but only catches near-identical and blurry
+shots. Small copies of the photos, with no location or names attached, are what
+Claude is sent.
+
+**Upload size.** Photos go up one per request, so PHP only needs room for the
+largest single file: `upload_max_filesize = 200M` and `post_max_size = 210M` in
+the server's `php.ini` covers video clips.

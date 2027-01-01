@@ -12,6 +12,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MomentController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PetController;
+use App\Http\Controllers\PhotoBatchController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RsvpController;
@@ -52,6 +53,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/events/{event}/chapters/{chapter}', [AlbumController::class, 'updateChapter'])->name('chapters.update');
     Route::post('/events/{event}/chapters/{chapter}/move', [AlbumController::class, 'moveChapter'])->name('chapters.move');
     Route::delete('/events/{event}/chapters/{chapter}', [AlbumController::class, 'destroyChapter'])->name('chapters.destroy');
+
+    // Sorting a pile of photos before (or after) it is in the album
+    Route::post('/events/{event}/batches', [PhotoBatchController::class, 'store'])->name('batches.store');
+    Route::get('/batches/{batch}', [PhotoBatchController::class, 'show'])->name('batches.show');
+    Route::post('/batches/{batch}/photos', [PhotoBatchController::class, 'add'])->name('batches.add');
+    Route::post('/batches/{batch}/sort', [PhotoBatchController::class, 'sort'])->name('batches.sort');
+    Route::post('/batches/{batch}/look', [PhotoBatchController::class, 'look'])->name('batches.look');
+    Route::post('/batches/{batch}/arrange', [PhotoBatchController::class, 'arrange'])->name('batches.arrange');
+    Route::put('/batches/{batch}', [PhotoBatchController::class, 'publish'])->name('batches.publish');
+    Route::delete('/batches/{batch}', [PhotoBatchController::class, 'destroy'])->name('batches.destroy');
 
     // Family & people
     Route::get('/family', [FamilyController::class, 'index'])->name('family');

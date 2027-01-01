@@ -6,6 +6,7 @@ import Avatar from '@/Components/Avatar.vue'
 import Band from '@/Components/Band.vue'
 import ChapterHead from '@/Components/ChapterHead.vue'
 import CommentThread from '@/Components/CommentThread.vue'
+import JustifiedGrid from '@/Components/JustifiedGrid.vue'
 import PhotoMosaic from '@/Components/PhotoMosaic.vue'
 import PhotoUploader from '@/Components/PhotoUploader.vue'
 import PhotoViewer from '@/Components/PhotoViewer.vue'
@@ -19,7 +20,10 @@ const props = defineProps({
     counts: { type: Object, required: true },
     going: { type: Array, default: () => [] },
     maybe: { type: Array, default: () => [] },
-    media: { type: Array, default: () => [] },
+    album: { type: Object, required: true },
+    moments: { type: Array, default: () => [] },
+    latest: { type: Array, default: () => [] },
+    clips: { type: Array, default: () => [] },
     comments: { type: Array, default: () => [] },
     tagPeople: { type: Array, default: () => [] },
     canRsvp: { type: Boolean, default: false },
@@ -47,11 +51,10 @@ const submit = () => form
 
 const showUpload = ref(false)
 const viewing = ref(null)
-const photosOnly = computed(() => props.media.filter((m) => m.kind === 'photo'))
-const videos = computed(() => props.media.filter((m) => m.kind === 'video'))
+const onPage = computed(() => [...props.latest, ...props.moments.flatMap((m) => m.photos)])
+const total = computed(() => props.album.photos + props.album.clips)
 const mediaLine = computed(() => {
-    const p = photosOnly.value.length
-    const v = videos.value.length
+    const { photos: p, clips: v } = props.album
     const parts = [p && `${p} photo${p === 1 ? '' : 's'}`, v && `${v} video${v === 1 ? '' : 's'}`].filter(Boolean)
     if (!parts.length) return phase.value === 'after' ? 'Nobody has added photos yet. Were you there? Add yours.' : 'Photos and clips from the day will show up here.'
     return `${parts.join(' and ')} from everyone who was there.`
@@ -86,6 +89,9 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
                 <p class="mt-2 text-sm text-white/70">
                     Hosted by <Link v-if="event.host.person_id" :href="route('people.show', event.host.person_id)" class="font-medium text-white hover:underline">{{ event.host.name }}</Link><span v-else>{{ event.host.name }}</span>
                 </p>
+                <p v-if="event.honorees.length" class="mt-1 text-sm text-white/70">
+                    In honor of <template v-for="(h, i) in event.honorees" :key="h.id"><template v-if="i">{{ i === event.honorees.length - 1 ? ' and ' : ', ' }}</template><Link :href="route('people.show', h.id)" class="font-medium text-white hover:underline">{{ h.name }}</Link></template>
+                </p>
                 <div class="mt-6 flex flex-wrap gap-3">
                     <a v-if="event.stream_url && phase !== 'after'" href="#live" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">● Watch live</a>
                     <Link v-if="phase === 'after'" :href="route('events.album', event.id)" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-sage-950 hover:bg-white/90">Relive it</Link>
@@ -117,21 +123,35 @@ const mapsUrl = computed(() => (props.event.address ? `https://maps.google.com/?
 
                 <!-- The album: the live feed during, the memory after. -->
                 <section id="album" class="scroll-mt-4 space-y-5">
-                    <ChapterHead :title="phase === 'during' ? 'Live from the event' : 'Photos & clips'" :count="media.length" :line="mediaLine">
+                    <ChapterHead :title="phase === 'during' ? 'Live from the event' : 'Photos & clips'" :count="total" :line="mediaLine">
                         <template #aside>
                             <button type="button" class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:border-sage-200 hover:bg-sage-50"
                                     @click="showUpload = !showUpload">{{ showUpload ? 'Cancel' : '+ Add photos or clips' }}</button>
-                            <Link v-if="media.length" :href="route('events.album', event.id)" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:border-sage-200 hover:bg-sage-50">Open the album →</Link>
+                            <Link v-if="total" :href="route('events.album', event.id)" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-sage-900 hover:border-sage-200 hover:bg-sage-50">Open the album →</Link>
                         </template>
                     </ChapterHead>
                     <PhotoUploader v-if="showUpload" :event-id="event.id" :people="tagPeople" @done="showUpload = false" />
 
-                    <div v-if="videos.length" class="grid gap-3 sm:grid-cols-2">
-                        <video v-for="v in videos" :key="v.id" :src="v.src" controls preload="metadata" playsinline class="aspect-video w-full rounded-lg bg-black" />
+                    <div v-if="clips.length" class="grid gap-3 sm:grid-cols-2">
+                        <video v-for="v in clips" :key="v.id" :src="v.src" controls preload="metadata" playsinline class="aspect-video w-full rounded-lg bg-black" />
                     </div>
-                    <PhotoMosaic v-if="photosOnly.length" :photos="photosOnly" @open="viewing = $event" />
-                    <p v-else-if="!videos.length" class="rounded-xl border border-dashed border-gray-300 bg-white px-5 py-8 text-center text-sm text-gray-500">{{ mediaLine }}</p>
-                    <PhotoViewer v-model:current="viewing" :photos="photosOnly" />
+                    <div v-if="latest.length">
+                        <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">Just in</h3>
+                        <PhotoMosaic :photos="latest" @open="viewing = $event" />
+                    </div>
+                    <!-- Each moment by its highlights, with the rest a tap away. -->
+                    <div v-for="m in moments" :key="m.id ?? 'more'" class="pt-2">
+                        <div class="mb-3 flex items-end justify-between gap-4">
+                            <div v-if="m.title || moments.length > 1" class="min-w-0">
+                                <h3 class="font-serif text-2xl font-semibold text-gray-900">{{ m.title || 'More from the day' }}</h3>
+                                <p v-if="m.story" class="mt-0.5 font-serif italic text-gray-600">{{ m.story }}</p>
+                            </div>
+                            <Link v-if="m.count > m.photos.length" :href="`${route('events.album', event.id)}#${m.id ? `chapter-${m.id}` : 'more'}`" class="ml-auto shrink-0 text-sm font-medium text-sage-900 hover:text-sage-700">See all {{ m.count.toLocaleString('en-US') }} →</Link>
+                        </div>
+                        <JustifiedGrid :photos="m.photos" @open="viewing = $event" />
+                    </div>
+                    <p v-if="!total" class="rounded-xl border border-dashed border-gray-300 bg-white px-5 py-8 text-center text-sm text-gray-500">{{ mediaLine }}</p>
+                    <PhotoViewer v-model:current="viewing" :photos="onPage" />
                 </section>
 
                 <section class="rounded-2xl border border-gray-200 bg-white p-6">

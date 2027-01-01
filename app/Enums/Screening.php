@@ -9,6 +9,9 @@ enum Screening: string
     case Held = 'held';
     case Released = 'released';
 
+    /** Still being sorted by whoever uploaded it, and seen by no one else. */
+    case Draft = 'draft';
+
     /** @return list<string> */
     public static function shown(): array
     {

@@ -25,12 +25,18 @@ const form = useForm({
     is_virtual: props.event?.is_virtual ?? false,
     stream_url: props.event?.stream_url ?? '',
     cover: null,
+    honorees: [...(props.event?.honorees ?? [])],
     guests: { people: [...props.selection.people], households: [...props.selection.households], tribes: [...props.selection.tribes] },
 })
 
 const search = ref('')
 const matches = (name) => name.toLowerCase().includes(search.value.toLowerCase())
 const shownPeople = computed(() => props.people.filter((p) => matches(p.name)))
+
+// The guest of honor: a birthday boy, a bride and groom. Usually nobody, so it's a short pick, not a list.
+const honoree = ref('')
+const addHonoree = () => { if (honoree.value && !form.honorees.includes(honoree.value)) form.honorees.push(honoree.value); honoree.value = '' }
+const nameOf = (id) => props.people.find((p) => p.id === id)?.name
 
 const submit = () => {
     const options = { forceFormData: true }
@@ -68,6 +74,18 @@ const input = 'w-full rounded-lg border border-gray-300 px-3 py-2'
                     <span v-if="form.errors.stream_url" class="block text-sm text-red-700">{{ form.errors.stream_url }}</span>
                 </label>
                 <label class="block"><span class="text-sm font-medium">Details</span><textarea v-model="form.description" rows="5" :class="input" /></label>
+                <div>
+                    <label class="block"><span class="text-sm font-medium">Guest of honor</span>
+                        <select v-model="honoree" :class="input" @change="addHonoree">
+                            <option value="">{{ form.honorees.length ? 'Add another' : 'Nobody in particular' }}</option>
+                            <option v-for="p in people.filter((x) => !form.honorees.includes(x.id))" :key="p.id" :value="p.id">{{ p.name }}</option>
+                        </select>
+                    </label>
+                    <div v-if="form.honorees.length" class="mt-2 flex flex-wrap gap-1.5">
+                        <button v-for="id in form.honorees" :key="id" type="button" class="cursor-pointer rounded-full border border-sage-900 bg-sage-50 px-2.5 py-0.5 text-xs text-sage-900" :aria-label="`Remove ${nameOf(id)}`" @click="form.honorees = form.honorees.filter((x) => x !== id)">{{ nameOf(id) }} ✕</button>
+                    </div>
+                    <span class="text-xs text-gray-500">The birthday boy, the happy couple. Photos of them lead the album.</span>
+                </div>
                 <label class="block"><span class="text-sm font-medium">RSVP by</span>
                     <input v-model="form.rsvp_deadline" type="datetime-local" :class="input" />
                     <span v-if="form.errors.rsvp_deadline" class="text-sm text-red-700">{{ form.errors.rsvp_deadline }}</span>

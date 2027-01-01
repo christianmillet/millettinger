@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BatchStatus;
 use App\Enums\RsvpStatus;
 use App\Enums\Screening;
 use App\Models\Chapter;
 use App\Models\Comment;
 use App\Models\Event;
 use App\Models\Photo;
+use App\Models\PhotoBatch;
 use App\Models\Rsvp;
+use App\Support\Highlights;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +41,7 @@ class AlbumController extends Controller
         $canManage = $user->can('update', $event);
 
         $photos = Photo::query()->visibleTo($user)->where('event_id', $event->id)
+            ->with(['people:id', 'uploader:id,person_id', 'event'])
             ->withCount(['hearts', 'comments'])
             ->withExists(['hearts as hearted' => fn (Builder $q) => $q->where('users.id', $user->id)])
             ->get()
@@ -48,6 +52,11 @@ class AlbumController extends Controller
         $going = Rsvp::query()->with('person')->where('event_id', $event->id)->where('status', RsvpStatus::Yes->value)->get()
             ->sortBy(fn (Rsvp $r) => $r->person->label())->values();
         $shown = $photos->reject(fn (Photo $p) => $p->isHidden());
+        // What each moment leads with; the rest is a tap away.
+        $reels = $shown->groupBy(fn (Photo $p) => $p->chapter_id ?? 0)->flatMap(fn (Collection $mine) => Highlights::pick($mine, $event))->flip();
+        $waiting = PhotoBatch::query()->where('event_id', $event->id)->where('user_id', $user->id)->where('kind', 'upload')->latest('id')->get()
+            ->map(fn (PhotoBatch $b) => ['id' => $b->id, 'count' => $b->pile()->count(), 'done' => $b->status === BatchStatus::Published])
+            ->where('count', '>', 0)->values();
 
         return Inertia::render('Events/Album', [
             'event' => [
@@ -59,7 +68,7 @@ class AlbumController extends Controller
                 'address' => $event->address,
                 'phase' => $event->phase(),
             ],
-            'photos' => $photos->map(fn (Photo $p) => [...$p->card(), 'hearted' => (bool) $p->hearted]),
+            'photos' => $photos->map(fn (Photo $p) => [...$p->card(), 'hearted' => (bool) $p->hearted, 'lead' => $reels->has($p->id)]),
             'chapters' => $chapters->map(fn (Chapter $c) => [
                 'id' => $c->id,
                 'title' => $c->title,
@@ -77,6 +86,7 @@ class AlbumController extends Controller
             'tagPeople' => Rsvp::query()->with('person')->where('event_id', $event->id)->get()
                 ->map(fn (Rsvp $r) => ['id' => $r->person_id, 'name' => $r->person->label()])->sortBy('name')->values(),
             'canManage' => $canManage,
+            'waiting' => $waiting,
             'open' => $request->integer('photo') ?: null,
         ]);
     }
@@ -91,13 +101,19 @@ class AlbumController extends Controller
         $this->authorize('view', $event);
         $chapterId = $request->integer('chapter') ?: null;
         $lovedOnly = $request->boolean('loved');
+        $leadsOnly = $request->boolean('highlights');
 
         $photos = Photo::query()->visibleTo($request->user())->where('event_id', $event->id)->whereNull('hidden_at')
             ->when($chapterId, fn (Builder $q) => $q->where('chapter_id', $chapterId))
+            ->with(['people:id', 'uploader:id,person_id'])
             ->withCount('hearts')
             ->get()
             ->sortBy(fn (Photo $p) => self::takenOrder($p))
             ->values();
+        if ($leadsOnly) {
+            $leads = $photos->groupBy(fn (Photo $p) => $p->chapter_id ?? 0)->flatMap(fn (Collection $mine) => Highlights::pick($mine, $event));
+            $photos = $photos->whereIn('id', $leads)->values();
+        }
         $chapters = $event->chapters()->get();
         $slide = fn (Photo $p) => ['type' => $p->kind, 'id' => $p->id, 'src' => route('photos.file', $p), 'caption' => $p->caption];
 
@@ -199,9 +215,13 @@ class AlbumController extends Controller
         ], ['title.required' => 'Give the chapter a name.']);
     }
 
-    /** In the order taken, as far as we know it: the day taken (or added), then when added. */
+    /** In the order taken, as far as we know it: the camera's own clock, or the day taken (or added), then when added. */
     public static function takenOrder(Photo $p): string
     {
+        if ($p->taken_at) {
+            return $p->taken_at->format('Y-m-dHis').str_pad((string) $p->id, 10, '0', STR_PAD_LEFT);
+        }
+
         return ($p->taken_on?->toDateString() ?? $p->created_at->toDateString()).$p->created_at->format('His').str_pad((string) $p->id, 10, '0', STR_PAD_LEFT);
     }
 
